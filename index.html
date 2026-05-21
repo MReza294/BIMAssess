@@ -1,0 +1,2847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIMAssess CONTROL Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* BIMAssess ink palette */
+  --bg:#f9f9f9;
+  --surface:#ffffff;
+  --ink:#1a1c1c;
+  --ink-mid:#444748;
+  --ink-faint:#747878;
+  --ink-ghost:#c4c7c7;
+  --rule:#e2e2e2;
+  /* Semantic aliases — keep for backward compat */
+  --white:#ffffff;
+  --border:#e2e2e2;
+  --muted:#747878;
+  --accent:#1a1c1c;
+  --accent-light:#f5f5f5;
+  --accent-dark:#000;
+  --gold:#747878;
+  --gold-light:#f5f5f5;
+  --green:#2e7d5a;
+  --green-light:#edf5f0;
+  --red:#c0392b;
+  --red-light:#fdf0ee;
+  --amber:#b07d3c;
+  --amber-light:#faf3e8;
+  --purple:#5a5a7a;
+  --purple-light:#f0f0f5;
+  --radius:0;
+  --shadow:none;
+  --shadow-lg:0 4px 20px rgba(0,0,0,.08);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#fff;color:var(--ink);min-height:100vh;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+
+/* NAV */
+nav{background:var(--surface);border-bottom:1px solid var(--rule);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100}
+.logo{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);display:flex;align-items:center}
+.logo-dot{display:none}
+.nav-links{display:flex;gap:0}
+.nav-btn{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:8px 16px;cursor:pointer;border:none;background:none;color:var(--ink-faint);transition:color .1s}
+.nav-btn:hover,.nav-btn.active{color:var(--ink)}
+.nav-btn.active{border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:-2px}
+.nav-btn.primary{background:var(--ink);color:#fff;margin-left:12px;padding-bottom:8px;margin-bottom:0;border-bottom:none}
+.nav-btn.primary:hover{background:var(--ink-mid)}
+
+/* LAYOUT */
+.app{display:flex;min-height:calc(100vh - 64px)}
+
+/* SIDEBAR */
+aside{width:220px;background:var(--surface);border-right:1px solid var(--rule);padding:14px 8px;flex-shrink:0;display:flex;flex-direction:column;gap:0}
+.sidebar-section{font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:600;color:var(--ink-ghost);letter-spacing:.14em;text-transform:uppercase;padding:16px 10px 6px}
+.sidebar-btn{display:flex;align-items:center;gap:9px;padding:9px 11px;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);transition:all .1s;border:none;background:none;width:100%;text-align:left;border-left:2px solid transparent}
+.sidebar-btn:hover{color:var(--ink);background:var(--bg)}
+.sidebar-btn.active{color:var(--ink);background:var(--bg);border-left-color:var(--ink)}
+.sidebar-btn .icon{font-size:13px;width:18px;text-align:center;opacity:.5}
+.sidebar-btn.active .icon{opacity:1}
+.sidebar-btn .count{margin-left:auto;font-family:'Space Grotesk',sans-serif;font-size:10px;padding:1px 7px;border:1px solid var(--rule);color:var(--ink-faint);font-weight:600}
+.sidebar-btn.active .count{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* MAIN */
+main{flex:1;padding:28px 32px;overflow-y:auto;max-width:100%;background:transparent}
+.page{display:none}
+.page.active{display:block}
+
+/* PAGE HEADER */
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--ink)}
+.page-title{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:500;letter-spacing:-.01em;color:var(--ink)}
+.page-title small{font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-ghost);display:block;margin-top:5px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 18px;font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;border:none;transition:all .1s;text-decoration:none;white-space:nowrap}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:hover{background:var(--ink-mid)}
+.btn-outline{background:#fff;border:1px solid var(--ink);color:var(--ink)}
+.btn-outline:hover{background:var(--ink);color:#fff}
+.btn-danger{background:var(--red);color:#fff}
+.btn-danger:hover{opacity:.85}
+.btn-sm{padding:5px 12px;font-size:10px}
+.btn-green{background:var(--green);color:#fff}
+.btn-ghost{background:transparent;color:var(--ink-faint);padding:5px 9px;border:none;font-size:10px;letter-spacing:.06em;text-transform:uppercase;font-family:'Space Grotesk',sans-serif}
+.btn-ghost:hover{color:var(--ink);background:var(--bg)}
+.btn-delete{padding:10px 16px!important;font-size:18px!important;line-height:1!important}
+.q-card.q-selected{border-color:var(--red);background:#fff5f5}
+.q-card-check{width:16px;height:16px;cursor:pointer;flex-shrink:0;margin-top:3px;accent-color:var(--red)}
+#bank-bulk-bar{display:none;align-items:center;gap:10px;padding:10px 14px;background:#fff5f5;border:1px solid #f0c4be;border-radius:6px;margin-bottom:6px}
+
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-bottom:24px;border:1px solid var(--rule)}
+.stat-card{background:var(--surface);padding:20px 22px;border-right:1px solid var(--rule)}
+.stat-card:last-child{border-right:none}
+.stat-label{font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;color:var(--ink-ghost);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+.stat-value{font-family:'Space Grotesk',sans-serif;font-size:2.2rem;font-weight:500;letter-spacing:-.03em;color:var(--ink)}
+.stat-sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-faint);margin-top:4px}
+.stat-icon{float:right;font-size:20px;opacity:.2}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--rule);overflow:hidden}
+.card-header{padding:12px 18px;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--bg)}
+.card-title{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint)}
+.card-body{padding:0}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse}
+thead th{text-align:left;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;color:var(--ink-ghost);letter-spacing:.1em;text-transform:uppercase;padding:11px 16px;background:var(--bg);border-bottom:1px solid var(--rule);white-space:nowrap}
+
+/* SORTABLE COLUMNS */
+thead th.sortable{cursor:pointer;user-select:none}
+thead th.sortable:hover{color:var(--ink)}
+thead th.sortable::after{content:' ↕';font-size:9px;opacity:.25;display:inline}
+thead th.sort-asc::after{content:' ↑';opacity:.85}
+thead th.sort-desc::after{content:' ↓';opacity:.85}
+tbody tr{border-bottom:1px solid var(--rule);transition:background .1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--bg)}
+td{padding:11px 16px;font-size:13.5px;vertical-align:middle}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;border:1px solid currentColor}
+.badge-green{color:var(--green);border-color:#a8d8c0;background:var(--green-light)}
+.badge-red{color:var(--red);border-color:#f0c4be;background:var(--red-light)}
+.badge-amber{color:var(--amber);border-color:#e8d0a8;background:var(--amber-light)}
+.badge-blue{color:var(--ink-mid);border-color:var(--rule);background:var(--bg)}
+.badge-purple{color:var(--purple);border-color:#d0d0e0;background:var(--purple-light)}
+.badge-gray{color:var(--ink-faint);border-color:var(--rule);background:var(--bg)}
+
+/* FORMS */
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mid);margin-bottom:6px}
+.form-input,.form-select,.form-textarea{width:100%;border:1px solid var(--rule);padding:9px 12px;font-family:'Inter',sans-serif;font-size:13.5px;color:var(--ink);outline:none;background:var(--surface);transition:border-color .1s}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--ink)}
+.form-textarea{resize:vertical;min-height:80px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-input-sm{padding:6px 10px;font-size:13px;border:1px solid var(--rule);outline:none;font-family:'Inter',sans-serif;background:#fff}
+.form-input-sm:focus{border-color:var(--ink)}
+
+/* TOGGLE */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--bg)}
+.toggle-label{font-size:13px}
+.toggle{width:36px;height:20px;background:var(--rule);cursor:pointer;position:relative;transition:background .2s;flex-shrink:0;border:none}
+.toggle::after{content:'';position:absolute;width:14px;height:14px;background:#fff;top:3px;left:3px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle.on{background:var(--ink)}
+.toggle.on::after{left:19px}
+
+/* FILTER BAR */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 16px;border-bottom:1px solid var(--rule);background:var(--bg)}
+.filter-input{border:1px solid var(--rule);padding:7px 12px;font-family:'Inter',sans-serif;font-size:13px;outline:none;background:#fff;min-width:200px;flex:1;max-width:300px}
+.filter-input:focus{border-color:var(--ink)}
+
+/* QUESTION BANK */
+.qb-wrap{display:grid;grid-template-columns:240px 1fr;gap:18px;align-items:start}
+.qb-sidebar{background:var(--surface);border:1px solid var(--rule);overflow:hidden}
+.qb-sidebar-head{padding:12px 15px;border-bottom:1px solid var(--rule);font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-ghost);background:var(--bg)}
+.qb-filter-item{display:flex;align-items:center;gap:8px;padding:9px 15px;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border-bottom:1px solid var(--rule);transition:all .1s;border:none;background:none;width:100%;text-align:left;color:var(--ink-faint)}
+.qb-filter-item:last-child{border-bottom:none}
+.qb-filter-item:hover{background:var(--bg);color:var(--ink)}
+.qb-filter-item.active{background:var(--ink);color:#fff}
+.qb-filter-item .count{margin-left:auto;font-size:10px;opacity:.7}
+
+/* QUESTION CARD */
+.q-card{background:var(--surface);border:1px solid var(--rule);padding:14px 16px;margin-bottom:8px;transition:border-color .1s}
+.q-card:hover{border-color:var(--ink)}
+.q-card-top{display:flex;gap:10px;align-items:flex-start}
+.q-num-badge{background:var(--ink);color:#fff;min-width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;flex-shrink:0;padding:0 4px}
+.q-text{font-weight:500;font-size:13.5px;line-height:1.5;flex:1;color:var(--ink)}
+.q-meta{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px;align-items:center}
+.q-type-tag{font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;background:var(--bg);color:var(--ink-faint);border:1px solid var(--rule)}
+.tag-pill{font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;padding:2px 7px;background:var(--bg);color:var(--ink-mid);border:1px solid var(--rule)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(26,28,28,.55);backdrop-filter:blur(2px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);box-shadow:var(--shadow-lg);width:100%;max-width:700px;max-height:88vh;overflow-y:auto;animation:slideUp .15s ease;border:1px solid var(--rule)}
+.modal.modal-lg{max-width:900px}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.modal-header{padding:18px 22px 14px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--surface);z-index:1}
+.modal-title{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.modal-close{width:30px;height:30px;border:1px solid var(--rule);background:var(--bg);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--ink-faint);transition:all .1s}
+.modal-close:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.modal-body{padding:18px 22px 22px}
+.modal-footer{padding:14px 22px;border-top:1px solid var(--rule);display:flex;justify-content:flex-end;gap:10px;position:sticky;bottom:0;background:var(--surface)}
+
+/* OPTION BUILDER */
+.option-builder-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;background:var(--bg);border:1px solid var(--rule);padding:8px 12px}
+.opt-correct-btn{width:22px;height:22px;border:2px solid var(--rule);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;background:none}
+.opt-correct-btn.correct{border-color:var(--green);background:var(--green);color:#fff;font-size:12px}
+.opt-correct-btn:not(.correct):hover{border-color:var(--green)}
+.opt-input{flex:1;border:1px solid var(--rule);padding:6px 10px;font-family:'Inter',sans-serif;font-size:13.5px;outline:none;background:#fff}
+.opt-input:focus{border-color:var(--ink)}
+.opt-del{border:none;background:none;cursor:pointer;color:var(--ink-faint);font-size:16px;padding:2px 6px}
+.opt-del:hover{color:var(--red)}
+
+/* TAGS INPUT */
+.tags-input-wrap{border:1px solid var(--rule);padding:6px 8px;display:flex;flex-wrap:wrap;gap:6px;cursor:text;transition:border-color .1s;background:#fff;min-height:42px;align-items:center}
+.tags-input-wrap:focus-within{border-color:var(--ink)}
+.tag-chip{display:inline-flex;align-items:center;gap:4px;background:var(--bg);color:var(--ink-mid);font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border:1px solid var(--rule)}
+.tag-chip button{border:none;background:none;cursor:pointer;color:var(--ink-faint);font-size:14px;line-height:1;padding:0 2px}
+.tag-chip button:hover{color:var(--red)}
+.tags-text-input{border:none;outline:none;font-family:'Inter',sans-serif;font-size:13px;min-width:120px;flex:1;background:transparent}
+.tags-dropdown{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid var(--rule);box-shadow:var(--shadow-lg);z-index:50;max-height:200px;overflow-y:auto;margin-top:4px}
+.tags-dropdown-item{padding:9px 14px;cursor:pointer;font-size:13.5px;transition:background .1s}
+.tags-dropdown-item:hover{background:var(--bg)}
+
+/* TEST BUILDER */
+.picker-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;height:420px}
+.picker-panel{border:1px solid var(--rule);overflow:hidden;display:flex;flex-direction:column;background:var(--surface)}
+.picker-panel-head{padding:10px 14px;background:var(--bg);border-bottom:1px solid var(--rule);font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);display:flex;align-items:center;justify-content:space-between}
+.picker-list{flex:1;overflow-y:auto;padding:8px}
+.picker-item{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;cursor:pointer;font-size:13px;border:1px solid transparent;margin-bottom:4px;transition:all .1s}
+.picker-item:hover{background:var(--bg);border-color:var(--rule)}
+.picker-item .pi-text{flex:1;line-height:1.4}
+.picker-item .pi-cat{font-family:'Space Grotesk',sans-serif;font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-ghost)}
+
+/* TAKE TEST */
+.take-wrap{max-width:700px;margin:0 auto}
+.take-progress{background:var(--surface);border:1px solid var(--rule);padding:14px 18px;margin-bottom:18px;display:flex;align-items:center;gap:14px}
+.progress-bar{flex:1;height:3px;background:var(--rule);overflow:hidden}
+.progress-fill{height:100%;background:var(--ink);transition:width .4s ease}
+.timer{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:600;letter-spacing:.05em;color:var(--ink);min-width:56px;text-align:right}
+.timer.warning{color:var(--red)}
+.take-q-card{background:var(--surface);border:1px solid var(--rule);padding:26px}
+.take-q-label{font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-ghost);margin-bottom:10px}
+.take-q-text{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:500;letter-spacing:-.01em;color:var(--ink);margin-bottom:22px;line-height:1.45}
+.take-option{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid var(--rule);margin-bottom:8px;cursor:pointer;transition:all .1s;font-size:14px;font-weight:500;background:var(--surface)}
+.take-option:hover{border-color:var(--ink);background:var(--bg)}
+.take-option.selected{border-color:var(--ink);background:var(--bg)}
+.take-option.correct{border-color:var(--green);background:var(--green-light)}
+.take-option.wrong{border-color:var(--red);background:var(--red-light)}
+.take-opt-letter{width:26px;height:26px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;flex-shrink:0;transition:all .1s;border:1px solid var(--rule)}
+.take-option.selected .take-opt-letter{background:var(--ink);color:#fff;border-color:var(--ink)}
+.take-option.correct .take-opt-letter{background:var(--green);color:#fff;border-color:var(--green)}
+.take-option.wrong .take-opt-letter{background:var(--red);color:#fff;border-color:var(--red)}
+.take-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+
+/* RESULT SCREEN */
+.result-screen{max-width:660px;margin:0 auto}
+.result-hero{background:var(--ink);padding:38px;text-align:center;color:#fff;margin-bottom:0;position:relative;overflow:hidden}
+.result-hero::before{content:'';position:absolute;inset:0;background-image:linear-gradient(to right,rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.04) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+.result-hero .big-score{font-family:'Space Grotesk',sans-serif;font-size:76px;line-height:1;font-weight:500;letter-spacing:-.04em;position:relative}
+.result-hero .result-label{font-family:'Space Grotesk',sans-serif;font-size:10px;opacity:.55;margin-bottom:6px;text-transform:uppercase;letter-spacing:.12em;font-weight:600;position:relative}
+.result-status{margin-top:12px;display:inline-block;padding:5px 16px;font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;position:relative}
+.result-status.pass{background:var(--green)}
+.result-status.fail{background:var(--red)}
+.result-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-bottom:18px;border:1px solid var(--rule);border-top:none}
+.result-meta-card{background:var(--surface);padding:18px;text-align:center;border-right:1px solid var(--rule)}
+.result-meta-card:last-child{border-right:none}
+.result-meta-value{font-family:'Space Grotesk',sans-serif;font-size:1.75rem;font-weight:500;letter-spacing:-.02em;margin-bottom:4px;color:var(--ink)}
+.result-meta-label{font-family:'Space Grotesk',sans-serif;font-size:10px;color:var(--ink-ghost);font-weight:600;text-transform:uppercase;letter-spacing:.1em}
+
+/* SCORE BAR */
+.score-bar-wrap{display:flex;align-items:center;gap:9px}
+.score-bar{height:4px;background:var(--rule);width:76px;overflow:hidden}
+.score-bar-fill{height:100%;background:var(--green)}
+.score-bar-fill.low{background:var(--red)}
+.score-bar-fill.mid{background:var(--amber)}
+
+/* TABS */
+.tab-row{display:flex;gap:0;border-bottom:1px solid var(--rule);margin-bottom:22px}
+.tab-btn{font-family:'Space Grotesk',sans-serif;padding:9px 18px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .1s}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn.active{color:var(--ink);border-bottom-color:var(--ink)}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:56px 20px;color:var(--ink-faint)}
+.empty-state .empty-icon{font-size:44px;margin-bottom:14px;opacity:.25}
+.empty-state h3{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:500;letter-spacing:-.01em;color:var(--ink);margin-bottom:8px}
+.empty-state p{font-size:13.5px;max-width:300px;margin:0 auto 18px;color:var(--ink-faint)}
+
+/* TOAST */
+.toast-wrap{position:fixed;bottom:22px;right:22px;z-index:999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--ink);color:#fff;padding:11px 16px;font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:600;letter-spacing:.04em;box-shadow:var(--shadow-lg);animation:toastIn .2s ease;display:flex;align-items:center;gap:9px;min-width:250px}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.toast.success{background:var(--green)}
+.toast.error{background:var(--red)}
+
+/* MISC */
+hr{border:none;border-top:1px solid var(--rule);margin:18px 0}
+.text-muted{color:var(--ink-faint)}
+.flex{display:flex}
+.gap-2{gap:8px}
+.ml-auto{margin-left:auto}
+.loading{text-align:center;padding:40px;color:var(--ink-faint);font-family:'Space Grotesk',sans-serif;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.spin{display:inline-block;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media(max-width:960px){
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .qb-wrap{grid-template-columns:1fr}
+  .picker-wrap{grid-template-columns:1fr;height:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">BIMASSESS<span style="font-weight:300;opacity:.5;margin:0 6px">–</span>CONSOLE</div>
+</nav>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside>
+    <div class="sidebar-section">Navigation</div>
+    <button class="sidebar-btn active" id="sb-dashboard" onclick="navTo('dashboard')"><span class="icon">⌂</span>Dashboard</button>
+    <button class="sidebar-btn" id="sb-bank" onclick="navTo('bank')"><span class="icon">☰</span>Question Bank<span class="count" id="sb-bank-count">—</span></button>
+    <button class="sidebar-btn" id="sb-tests" onclick="navTo('tests')"><span class="icon">◻</span>Tests<span class="count" id="sb-tests-count">—</span></button>
+    <button class="sidebar-btn" id="sb-results" onclick="navTo('results')"><span class="icon">◈</span>Results</button>
+    <button class="sidebar-btn" id="sb-companies" onclick="navTo('companies')"><span class="icon">🏢</span>Companies<span class="count" id="sb-companies-count">—</span></button>
+    <div class="sidebar-section">Settings</div>
+    <button class="sidebar-btn" id="sb-taxonomy" onclick="navTo('taxonomy')"><span class="icon">◇</span>Categories & Tags</button>
+  </aside>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div class="page-title">Dashboard<small>BIMASSESS – CONSOLE</small></div>
+        <button class="btn btn-primary" onclick="openTestCreatePage()">+ New Test</button>
+      </div>
+      <div class="stats-grid" id="dash-stats">
+        <div class="stat-card"><div class="stat-icon" style="filter:grayscale(1);opacity:.4">📚</div><div class="stat-label">Questions</div><div class="stat-value" id="ds-questions">—</div></div>
+        <div class="stat-card"><div class="stat-icon" style="filter:grayscale(1);opacity:.4">📝</div><div class="stat-label">Tests</div><div class="stat-value" id="ds-tests">—</div></div>
+        <div class="stat-card"><div class="stat-icon" style="filter:grayscale(1);opacity:.4">🎯</div><div class="stat-label">Attempts</div><div class="stat-value" id="ds-attempts">—</div></div>
+        <div class="stat-card"><div class="stat-icon" style="filter:grayscale(1);opacity:.4">✅</div><div class="stat-label">Pass Rate</div><div class="stat-value" id="ds-passrate">—</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:20px">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Recent Tests</span><button class="btn btn-outline btn-sm" onclick="navTo('tests')">View all</button></div>
+          <table><thead id="thead-dash-tests"><tr><th class="sortable" onclick="sortTableCol('dashTests',0)">Title</th><th class="sortable" onclick="sortTableCol('dashTests',1)">Questions</th><th class="sortable" onclick="sortTableCol('dashTests',2)">Attempts</th><th class="sortable" onclick="sortTableCol('dashTests',3)">Status</th></tr></thead>
+          <tbody id="dash-tests-table"><tr><td colspan="4" class="loading"><span class="spin">⟳</span> Loading…</td></tr></tbody></table>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Recent Results</span><button class="btn btn-outline btn-sm" onclick="navTo('results')">View all</button></div>
+          <table><thead id="thead-dash-results"><tr><th class="sortable" onclick="sortTableCol('dashResults',0)">Name</th><th class="sortable" onclick="sortTableCol('dashResults',1)">Test</th><th class="sortable" onclick="sortTableCol('dashResults',2)">Score</th></tr></thead>
+          <tbody id="dash-results-table"><tr><td colspan="3" class="loading"><span class="spin">⟳</span> Loading…</td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUESTION BANK -->
+    <div class="page" id="page-bank">
+      <div class="page-header">
+        <div class="page-title">Question Bank<small id="bank-subtitle">Loading…</small></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline" onclick="openModal('importModal')">⬆ Import CSV</button>
+          <button class="btn btn-primary" onclick="openModal('questionModal');resetQuestionForm()">+ Add Question</button>
+        </div>
+      </div>
+      <div class="qb-wrap">
+        <!-- Filter sidebar -->
+        <div class="qb-sidebar">
+          <div class="qb-sidebar-head">Filter by Category</div>
+          <button class="qb-filter-item active" onclick="bankFilter('all')" id="qbf-all">
+            <span>All Questions</span><span class="count" id="qbf-all-count">—</span>
+          </button>
+          <div id="qb-cat-list"></div>
+          <div class="qb-sidebar-head" style="margin-top:4px">Filter by Type</div>
+          <button class="qb-filter-item" onclick="bankFilterType('multiple')">Multiple Choice</button>
+          <button class="qb-filter-item" onclick="bankFilterType('truefalse')">True / False</button>
+          <button class="qb-filter-item" onclick="bankFilterType('multi')">Multi-Select</button>
+          <button class="qb-filter-item" onclick="bankFilterType('order')">Put in Order</button>
+          <button class="qb-filter-item" onclick="bankFilterType('fillnumber')">Fill Number</button>
+          <button class="qb-filter-item" onclick="bankFilterType('filltext')">Fill Text</button>
+          <div class="qb-sidebar-head" style="margin-top:4px">Filter by Difficulty</div>
+          <button class="qb-filter-item" onclick="bankFilterDiff('easy')">🟢 Easy</button>
+          <button class="qb-filter-item" onclick="bankFilterDiff('medium')">🟡 Medium</button>
+          <button class="qb-filter-item" onclick="bankFilterDiff('hard')">🔴 Hard</button>
+        </div>
+
+        <!-- Question list -->
+        <div>
+          <div class="filter-bar" style="border-radius:var(--radius) var(--radius) 0 0;border:1px solid var(--border)">
+            <input class="filter-input" placeholder="🔍  Search questions…" oninput="bankSearch(this.value)" id="bank-search">
+            <select class="form-input-sm" onchange="bankFilterTag(this.value)" id="bank-tag-filter">
+              <option value="">All Tags</option>
+            </select>
+            <button class="btn btn-outline btn-sm" onclick="clearBankFilters()">Clear</button>
+          </div>
+          <div id="bank-bulk-bar">
+            <input type="checkbox" id="bank-select-all" style="width:15px;height:15px;accent-color:var(--red);cursor:pointer" onchange="toggleSelectAllBank(this.checked)" title="Select all on this page">
+            <span id="bank-bulk-count" style="font-size:13px;font-weight:600;color:var(--red)">0 selected</span>
+            <button class="btn btn-sm" style="background:var(--red);color:#fff;border:none" onclick="deleteSelectedQuestions()">🗑 Delete Selected</button>
+            <button class="btn btn-ghost btn-sm" onclick="clearBankSelection()">Clear</button>
+          </div>
+          <div id="bank-list" style="border:1px solid var(--border);border-top:none;border-radius:0 0 var(--radius) var(--radius);background:#fff;min-height:200px">
+            <div class="loading"><span class="spin">⟳</span> Loading questions…</div>
+          </div>
+          <div id="bank-pagination" style="display:flex;gap:8px;justify-content:center;padding:16px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TESTS -->
+    <div class="page" id="page-tests">
+      <div class="page-header">
+        <div class="page-title">Tests<small>Create and manage your tests</small></div>
+        <button class="btn btn-primary" onclick="openTestCreatePage()">+ New Test</button>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <table>
+            <thead id="thead-tests"><tr><th class="sortable" onclick="sortTableCol('tests',0)">Title</th><th class="sortable" onclick="sortTableCol('tests',1)">Questions</th><th class="sortable" onclick="sortTableCol('tests',2)">Time</th><th class="sortable" onclick="sortTableCol('tests',3)">Pass</th><th class="sortable" onclick="sortTableCol('tests',4)">Attempts</th><th class="sortable" onclick="sortTableCol('tests',5)">Status</th><th>Actions</th></tr></thead>
+            <tbody id="tests-table"><tr><td colspan="7" class="loading"><span class="spin">⟳</span> Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="page" id="page-results">
+      <div class="page-header">
+        <div class="page-title">Results<small>All test attempts</small></div>
+        <button class="btn btn-outline" onclick="exportCSV()">⬇ Export CSV</button>
+      </div>
+      <div class="card">
+        <div class="filter-bar" style="border-radius:var(--radius) var(--radius) 0 0">
+          <input class="filter-input" placeholder="🔍  Search by name or email…" oninput="loadResults(1,this.value)" id="results-search">
+          <select class="form-input-sm" onchange="loadResults(1)" id="results-test-filter">
+            <option value="">All Tests</option>
+          </select>
+          <button class="btn btn-outline btn-sm" onclick="clearResultsFilters()">Clear</button>
+        </div>
+        <table>
+          <thead id="thead-results"><tr><th class="sortable" onclick="sortTableCol('results',0)">Name / Email</th><th class="sortable" onclick="sortTableCol('results',1)">Test</th><th class="sortable" onclick="sortTableCol('results',2)">Score</th><th class="sortable" onclick="sortTableCol('results',3)">Result</th><th class="sortable" onclick="sortTableCol('results',4)">Duration</th><th class="sortable" onclick="sortTableCol('results',5)">Date</th><th></th></tr></thead>
+          <tbody id="results-table"><tr><td colspan="7" class="loading"><span class="spin">⟳</span> Loading…</td></tr></tbody>
+        </table>
+        <div id="results-pagination" style="display:flex;gap:8px;justify-content:center;padding:16px"></div>
+      </div>
+    </div>
+
+    <!-- TAXONOMY -->
+    <div class="page" id="page-taxonomy">
+      <div class="page-header">
+        <div class="page-title">Categories & Tags<small>Organise your question bank</small></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <!-- Categories -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">Categories & Subcategories</span>
+            <button class="btn btn-primary btn-sm" onclick="openModal('catModal');document.getElementById('cat-id').value=''">+ Add Category</button>
+          </div>
+          <div id="tax-cat-list" class="card-body" style="padding:16px"><div class="loading"><span class="spin">⟳</span></div></div>
+        </div>
+        <!-- Tags -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">Tags</span>
+            <button class="btn btn-primary btn-sm" onclick="openModal('tagModal')">+ Add Tag</button>
+          </div>
+          <div id="tax-tag-list" class="card-body" style="padding:16px"><div class="loading"><span class="spin">⟳</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPANIES -->
+    <div class="page" id="page-companies">
+      <div class="page-header">
+        <div class="page-title">Companies<small>Manage company access and test assignments</small></div>
+        <button class="btn btn-primary" onclick="openCompanyModal()">+ Add Company</button>
+      </div>
+
+      <!-- Stats row -->
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
+        <div class="stat-card"><div class="stat-icon" style="opacity:.4">🏢</div><div class="stat-label">Companies</div><div class="stat-value" id="co-stat-total">—</div></div>
+        <div class="stat-card" style="border-top-color:var(--green)"><div class="stat-icon" style="opacity:.4">✅</div><div class="stat-label">Active</div><div class="stat-value" id="co-stat-active">—</div></div>
+        <div class="stat-card" style="border-top-color:var(--gold)"><div class="stat-icon" style="opacity:.4">🎯</div><div class="stat-label">Total Attempts</div><div class="stat-value" id="co-stat-attempts">—</div></div>
+      </div>
+
+      <div class="card">
+        <div class="filter-bar" style="border-radius:var(--radius) var(--radius) 0 0">
+          <input class="filter-input" placeholder="🔍  Search companies…" oninput="loadCompanies(this.value)" id="co-search">
+          <select class="form-input-sm" onchange="loadCompanies()" id="co-status-filter">
+            <option value="">All Statuses</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('co-search').value='';document.getElementById('co-status-filter').value='';loadCompanies()">Clear</button>
+        </div>
+        <table>
+          <thead id="thead-companies">
+            <tr>
+              <th class="sortable" onclick="sortTableCol('companies',0)">Company</th>
+              <th class="sortable" onclick="sortTableCol('companies',1)">Contact</th>
+              <th class="sortable" onclick="sortTableCol('companies',2)">Tests Assigned</th>
+              <th class="sortable" onclick="sortTableCol('companies',3)">Attempts</th>
+              <th class="sortable" onclick="sortTableCol('companies',4)">Quota</th>
+              <th class="sortable" onclick="sortTableCol('companies',5)">Subscription</th>
+              <th class="sortable" onclick="sortTableCol('companies',6)">Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="companies-table">
+            <tr><td colspan="8" class="loading"><span class="spin">⟳</span> Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+
+    <!-- CREATE / EDIT TEST PAGE -->
+    <div class="page" id="page-test-create">
+      <div class="page-header">
+        <div class="page-title"><span id="tc-page-title">Create Test</span><small>Configure settings and select questions</small></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline" onclick="navTo('tests')">← Back to Tests</button>
+          <button class="btn btn-primary" onclick="saveTest()">Save Test</button>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-header"><span class="card-title">Test Settings</span></div>
+        <div style="padding:20px">
+          <input type="hidden" id="t-id">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+            <div style="grid-column:1/-1">
+              <label class="form-label">Title *</label>
+              <input class="form-input" id="t-title" placeholder="e.g. BIM Fundamentals Assessment">
+            </div>
+            <div>
+              <label class="form-label">Description</label>
+              <textarea class="form-textarea" id="t-desc" rows="2" style="min-height:42px"></textarea>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div>
+                <label class="form-label">Time Limit (min, 0=none)</label>
+                <input class="form-input" type="number" id="t-time" value="20" min="0">
+              </div>
+              <div>
+                <label class="form-label">Pass Mark (%)</label>
+                <input class="form-input" type="number" id="t-pass" value="70" min="0" max="100">
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:28px;flex-wrap:wrap">
+            <div class="toggle-row" style="border:none;padding:0;gap:10px">
+              <span class="toggle-label">Shuffle questions</span>
+              <button class="toggle" id="t-shuffle-q" onclick="this.classList.toggle('on')"></button>
+            </div>
+            <div class="toggle-row" style="border:none;padding:0;gap:10px">
+              <span class="toggle-label">Shuffle answers</span>
+              <button class="toggle on" id="t-shuffle-a" onclick="this.classList.toggle('on')"></button>
+            </div>
+            <div class="toggle-row" style="border:none;padding:0;gap:10px">
+              <span class="toggle-label">Show result immediately</span>
+              <button class="toggle on" id="t-show-result" onclick="this.classList.toggle('on')"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Question Picker -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+
+        <!-- LEFT: Available -->
+        <div class="card" style="overflow:hidden">
+          <div class="card-header">
+            <span class="card-title">Question Bank</span>
+            <span id="tc-avail-count" style="font-size:12px;color:var(--muted)"></span>
+          </div>
+          <div class="filter-bar" style="gap:6px;flex-wrap:wrap">
+            <input class="filter-input" style="min-width:120px;flex:1" placeholder="🔍 Search questions…" oninput="tcFilter()" id="tc-search">
+            <select class="form-input-sm" id="tc-cat" onchange="tcCatChange()">
+              <option value="">All Categories</option>
+            </select>
+            <select class="form-input-sm" id="tc-sub" onchange="tcFilter()">
+              <option value="">All Subcategories</option>
+            </select>
+            <select class="form-input-sm" id="tc-tag" onchange="tcFilter()">
+              <option value="">All Tags</option>
+            </select>
+          </div>
+          <div style="overflow-y:auto;max-height:480px">
+            <table>
+              <thead id="thead-tc-avail"><tr>
+                <th style="width:36px">#</th>
+                <th>Question</th>
+                <th style="width:58px">Type</th>
+                <th style="width:40px"></th>
+              </tr></thead>
+              <tbody id="tc-avail-tbody"><tr><td colspan="4" class="loading"><span class="spin">⟳</span> Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- RIGHT: Selected -->
+        <div class="card" style="overflow:hidden">
+          <div class="card-header">
+            <span class="card-title">Selected Questions</span>
+            <span id="tc-sel-count" style="font-size:12px;color:var(--muted)">0 selected</span>
+          </div>
+          <div style="overflow-y:auto;max-height:554px">
+            <table>
+              <thead><tr>
+                <th style="width:36px">#</th>
+                <th>Question</th>
+                <th style="width:58px">Type</th>
+                <th style="width:40px"></th>
+              </tr></thead>
+              <tbody id="tc-sel-tbody"><tr><td colspan="4" style="padding:24px;text-align:center;color:var(--muted);font-size:13px">No questions selected yet.<br>Click ＋ on the left to add.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TAKE TEST -->
+    <div class="page" id="page-take">
+      <div class="take-wrap" id="take-wrap"></div>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div class="page" id="page-result-screen">
+      <div class="result-screen" id="result-screen-wrap"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- TOAST -->
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<!-- ═══════════════════ MODALS ═══════════════════ -->
+
+<!-- Question Modal -->
+<div class="modal-overlay" id="questionModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <span class="modal-title" id="q-modal-title">Add Question</span>
+      <button class="modal-close" onclick="closeModal('questionModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="q-id">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select class="form-select" id="q-category" onchange="loadSubcats(this.value)">
+            <option value="">— None —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Subcategory</label>
+          <select class="form-select" id="q-subcategory"><option value="">— None —</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Question Type</label>
+          <select class="form-select" id="q-type" onchange="onQTypeChange()">
+            <option value="multiple">Multiple Choice</option>
+            <option value="truefalse">True / False</option>
+            <option value="multi">Multi-Select</option>
+            <option value="order">Put Items in Order</option>
+            <option value="fillnumber">Fill Number Field</option>
+            <option value="filltext">Fill Text Field</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Difficulty</label>
+          <select class="form-select" id="q-difficulty">
+            <option value="easy">🟢 Easy</option>
+            <option value="medium" selected>🟡 Medium</option>
+            <option value="hard">🔴 Hard</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Question Text *</label>
+        <textarea class="form-textarea" id="q-text" rows="3" placeholder="Enter your question…"></textarea>
+      </div>
+      <div class="form-group" id="q-options-wrap">
+        <label class="form-label">Answer Options <span style="color:var(--muted);font-weight:400">(click circle to mark correct)</span></label>
+        <div id="q-options-list"></div>
+        <button class="btn btn-outline btn-sm" onclick="addOption()" id="add-opt-btn" style="margin-top:6px">+ Add Option</button>
+      </div>
+      <!-- Fill text (replaces short answer) -->
+      <div class="form-group" id="q-short-wrap" style="display:none">
+        <label class="form-label">Correct Answer</label>
+        <input class="form-input" id="q-short-answer" placeholder="Accepted answer (case-insensitive)">
+      </div>
+      <!-- Fill number range -->
+      <div class="form-group" id="q-fillnumber-wrap" style="display:none">
+        <label class="form-label">Accepted Number Range</label>
+        <div class="form-row">
+          <div><label class="form-label" style="font-weight:400">Minimum value</label><input class="form-input" type="number" step="any" id="q-num-min" placeholder="e.g. 10"></div>
+          <div><label class="form-label" style="font-weight:400">Maximum value</label><input class="form-input" type="number" step="any" id="q-num-max" placeholder="e.g. 20"></div>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:4px">Any number between min and max (inclusive) will be marked correct.</div>
+      </div>
+      <!-- Order question hint -->
+      <div id="q-order-hint" style="display:none;background:var(--gold-light);border:1px solid var(--border);border-radius:7px;padding:10px 14px;font-size:12.5px;color:var(--gold);margin-bottom:4px">
+        ↕ Add items below in the <strong>correct order</strong> (top = first). Test-takers will drag them to arrange.
+      </div>
+      <!-- Image upload -->
+      <div class="form-group">
+        <label class="form-label">Question Image <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+        <div style="display:flex;gap:10px;align-items:center">
+          <input type="file" id="q-image-file" accept="image/*" style="display:none" onchange="uploadQuestionImage(this)">
+          <button class="btn btn-outline btn-sm" type="button" onclick="document.getElementById('q-image-file').click()">📎 Upload Image</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="q-image-remove" style="display:none;color:var(--red)" onclick="removeQuestionImage()">✕ Remove</button>
+          <span id="q-image-status" style="font-size:12px;color:var(--muted)"></span>
+        </div>
+        <div id="q-image-preview" style="margin-top:10px;display:none">
+          <img id="q-image-thumb" src="" style="max-height:120px;border-radius:6px;border:1px solid var(--border)">
+        </div>
+        <input type="hidden" id="q-image-url">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tags</label>
+        <div style="position:relative">
+          <div class="tags-input-wrap" id="q-tags-wrap" onclick="document.getElementById('q-tag-input').focus()">
+            <div id="q-tag-chips"></div>
+            <input class="tags-text-input" id="q-tag-input" placeholder="Type to search tags…" oninput="searchTags(this.value)" onkeydown="tagInputKey(event)">
+          </div>
+          <div class="tags-dropdown" id="q-tags-dropdown" style="display:none"></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Benchmark Domains <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+        <input class="form-input" id="q-benchmark-domains" placeholder="e.g. Documentation, Coordination, Design">
+        <div style="font-size:11.5px;color:var(--muted);margin-top:4px">Separate multiple domains with commas.</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Explanation <span style="color:var(--muted);font-weight:400">(shown after answer)</span></label>
+        <textarea class="form-textarea" id="q-explanation" rows="2" placeholder="Optional explanation…"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Points</label>
+        <input class="form-input" type="number" id="q-points" value="1" min="1" max="10" style="max-width:100px">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('questionModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveQuestion()">Save Question</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Category Modal -->
+<div class="modal-overlay" id="catModal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header"><span class="modal-title">Category</span><button class="modal-close" onclick="closeModal('catModal')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="cat-id">
+      <div class="form-group"><label class="form-label">Name *</label><input class="form-input" id="cat-name" placeholder="Category name"></div>
+      <div class="form-group"><label class="form-label">Colour</label><input type="color" id="cat-color" value="#2563eb" style="width:60px;height:36px;border:none;cursor:pointer;border-radius:6px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('catModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCategory()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Tag Modal -->
+<div class="modal-overlay" id="tagModal">
+  <div class="modal" style="max-width:360px">
+    <div class="modal-header"><span class="modal-title">Add Tag</span><button class="modal-close" onclick="closeModal('tagModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Tag Name *</label><input class="form-input" id="new-tag-name" placeholder="e.g. important"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('tagModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTag()">Add Tag</button>
+    </div>
+  </div>
+</div>
+
+<!-- Subcategory Modal -->
+<div class="modal-overlay" id="subcatModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header"><span class="modal-title">Add Subcategory</span><button class="modal-close" onclick="closeModal('subcatModal')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="subcat-cat-id">
+      <div class="form-group"><label class="form-label">Name *</label><input class="form-input" id="subcat-name" placeholder="Subcategory name"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('subcatModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSubcat()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Import Modal -->
+<div class="modal-overlay" id="importModal">
+  <div class="modal" style="max-width:580px">
+    <div class="modal-header"><span class="modal-title">Import Questions (CSV)</span><button class="modal-close" onclick="closeModal('importModal')">✕</button></div>
+    <div class="modal-body">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:16px">
+        <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:8px">CSV Format</div>
+        <p style="font-size:13px;color:var(--muted);margin:0 0 10px">Required: <code style="background:var(--bg);padding:1px 5px;font-size:12px">text</code>, <code style="background:var(--bg);padding:1px 5px;font-size:12px">type</code>. Optional: <code style="background:var(--bg);padding:1px 5px;font-size:12px">difficulty</code>, <code style="background:var(--bg);padding:1px 5px;font-size:12px">category</code>, <code style="background:var(--bg);padding:1px 5px;font-size:12px">subcategory</code>, <code style="background:var(--bg);padding:1px 5px;font-size:12px">tags</code> (comma-separated names, quoted), <code style="background:var(--bg);padding:1px 5px;font-size:12px">benchmark_domains</code> (comma-separated, quoted), <code style="background:var(--bg);padding:1px 5px;font-size:12px">option_1</code>–<code style="background:var(--bg);padding:1px 5px;font-size:12px">option_6</code>, <code style="background:var(--bg);padding:1px 5px;font-size:12px">correct</code> (1-based indices). Use text names — categories, subcategories &amp; tags are created automatically if they don't exist.</p>
+        <button class="btn btn-outline btn-sm" onclick="downloadCSVTemplate()">⬇ Download Template</button>
+      </div>
+      <div class="form-group" style="margin-bottom:10px">
+        <label class="form-label">Upload CSV File</label>
+        <input type="file" id="import-csv-file" accept=".csv,.txt" class="form-input" style="padding:7px 12px;cursor:pointer" onchange="previewCSVImport(this)">
+      </div>
+      <div id="import-csv-preview" style="display:none;font-size:12.5px;color:var(--muted);padding:8px 12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;margin-bottom:4px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('importModal')">Cancel</button>
+      <button class="btn btn-primary" id="import-csv-btn" disabled onclick="importQuestionsCSV()">Import</button>
+    </div>
+  </div>
+</div>
+
+<!-- Taker Name Modal -->
+<div class="modal-overlay" id="takerModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header"><span class="modal-title" id="taker-test-title">Start Test</span><button class="modal-close" onclick="closeModal('takerModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Your Name</label><input class="form-input" id="taker-name" placeholder="Full name"></div>
+      <div class="form-group"><label class="form-label">Email (optional)</label><input class="form-input" id="taker-email" type="email" placeholder="email@example.com"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('takerModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="beginTest()">Start Test →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Share Panel Modal -->
+<div class="modal-overlay" id="shareModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <span class="modal-title" id="share-modal-title">Share &amp; Embed Test</span>
+      <button class="modal-close" onclick="closeModal('shareModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- Create new link -->
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px;margin-bottom:20px">
+        <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:14px">Generate New Link</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Label (optional)</label>
+            <input class="form-input" id="sl-label" placeholder="e.g. Company XYZ Intake">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Max Uses (0 = unlimited)</label>
+            <input class="form-input" type="number" id="sl-maxuses" value="0" min="0">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Expires In (days, 0 = never)</label>
+            <input class="form-input" type="number" id="sl-expires" value="0" min="0">
+          </div>
+          <div class="form-group" style="display:flex;align-items:flex-end">
+            <button class="btn btn-primary" style="width:100%" onclick="createShareLink()">Generate Link</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Existing links -->
+      <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:12px">Active Links</div>
+      <div id="share-links-list">
+        <div class="loading"><span class="spin">⟳</span> Loading…</div>
+      </div>
+
+      <!-- Embed code panel -->
+      <div id="embed-panel" style="display:none;margin-top:18px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px">
+        <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:12px">Embed Code</div>
+        <div class="form-group">
+          <label class="form-label">Direct Link</label>
+          <div style="display:flex;gap:8px">
+            <input class="form-input" id="embed-direct-url" readonly style="font-family:monospace;font-size:12px">
+            <button class="btn btn-outline btn-sm" onclick="copyField('embed-direct-url')">Copy</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">iframe Embed (for WordPress or any website)</label>
+          <div style="display:flex;gap:8px;align-items:flex-start">
+            <textarea class="form-textarea" id="embed-code" readonly rows="3" style="font-family:monospace;font-size:12px"></textarea>
+            <button class="btn btn-outline btn-sm" onclick="copyField('embed-code')">Copy</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('shareModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit Company Modal -->
+<div class="modal-overlay" id="companyModal">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header">
+      <span class="modal-title" id="co-modal-title">Add Company</span>
+      <button class="modal-close" onclick="closeModal('companyModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="co-id">
+      <div class="form-group">
+        <label class="form-label">Company Name *</label>
+        <input class="form-input" id="co-name" placeholder="e.g. Acme Corp">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Contact Name</label>
+          <input class="form-input" id="co-contact-name" placeholder="Primary contact">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Contact Email</label>
+          <input class="form-input" type="email" id="co-contact-email" placeholder="contact@company.com">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Industry</label>
+          <input class="form-input" id="co-industry" placeholder="e.g. Construction">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-select" id="co-status">
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Attempt Quota (0 = unlimited)</label>
+          <input class="form-input" type="number" id="co-quota" value="0" min="0">
+          <div style="font-size:11.5px;color:var(--muted);margin-top:4px">0 means no limit.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Subscription End Date</label>
+          <input class="form-input" type="date" id="co-subscription-end">
+          <div style="font-size:11.5px;color:var(--muted);margin-top:4px">Leave blank if no expiry.</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <textarea class="form-textarea" id="co-notes" rows="2" placeholder="Internal notes…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('companyModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCompany()">Save Company</button>
+    </div>
+  </div>
+</div>
+
+<!-- Company Detail Modal -->
+<div class="modal-overlay" id="companyDetailModal">
+  <div class="modal modal-lg" style="max-width:860px">
+    <div class="modal-header">
+      <span class="modal-title" id="co-detail-title">Company Details</span>
+      <button class="modal-close" onclick="closeModal('companyDetailModal')">✕</button>
+    </div>
+    <div class="modal-body" style="padding-top:8px">
+
+      <!-- Quota bar -->
+      <div id="co-detail-quota" style="margin-bottom:16px"></div>
+
+      <!-- Tabs -->
+      <div class="tab-row">
+        <button class="tab-btn active" id="co-tab-btn-tests" onclick="coTab('tests')">Assigned Tests</button>
+        <button class="tab-btn" id="co-tab-btn-results" onclick="coTab('results')">Results</button>
+        <button class="tab-btn" id="co-tab-btn-share" onclick="coTab('share')">Share Links</button>
+      </div>
+
+      <!-- Tab: Assigned Tests -->
+      <div id="co-tab-tests">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div style="font-size:13px;color:var(--muted)">Tests assigned to this company</div>
+          <button class="btn btn-primary btn-sm" onclick="openAssignTestPanel()">+ Assign Test</button>
+        </div>
+        <!-- Assign picker (hidden by default) -->
+        <div id="co-assign-picker" style="display:none;margin-bottom:14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px">
+          <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px">Select a test to assign</div>
+          <div id="co-assign-test-list" style="max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:6px"></div>
+        </div>
+        <div id="co-assigned-tests-list"></div>
+      </div>
+
+      <!-- Tab: Results -->
+      <div id="co-tab-results" style="display:none">
+        <table>
+          <thead id="thead-co-results"><tr><th class="sortable" onclick="sortTableCol('coResults',0)">Name / Email</th><th class="sortable" onclick="sortTableCol('coResults',1)">Test</th><th class="sortable" onclick="sortTableCol('coResults',2)">Score</th><th class="sortable" onclick="sortTableCol('coResults',3)">Result</th><th class="sortable" onclick="sortTableCol('coResults',4)">Date</th><th></th></tr></thead>
+          <tbody id="co-results-table"><tr><td colspan="6" class="loading"><span class="spin">⟳</span></td></tr></tbody>
+        </table>
+      </div>
+
+      <!-- Tab: Share Links -->
+      <div id="co-tab-share" style="display:none">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:14px">Generate share links scoped to this company. Only assigned tests are available.</div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:16px">
+          <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:12px">Generate New Link</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Test</label>
+              <select class="form-select" id="co-sl-test"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Label (optional)</label>
+              <input class="form-input" id="co-sl-label" placeholder="e.g. June Intake">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Max Uses (0 = unlimited)</label>
+              <input class="form-input" type="number" id="co-sl-maxuses" value="0" min="0">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Expires In (days, 0 = never)</label>
+              <input class="form-input" type="number" id="co-sl-expires" value="0" min="0">
+            </div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="createCompanyShareLink()">Generate Link</button>
+        </div>
+        <div id="co-share-links-list"><div class="loading"><span class="spin">⟳</span> Loading…</div></div>
+      </div>
+
+    </div>
+    <div class="modal-footer" style="justify-content:space-between">
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-outline btn-sm" onclick="editCurrentCompany()">✏ Edit</button>
+        <button class="btn btn-outline btn-sm" onclick="resetCompanyQuota()" id="co-reset-quota-btn">↺ Reset Quota</button>
+      </div>
+      <button class="btn btn-outline" onclick="closeModal('companyDetailModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Attempt Detail Modal -->
+<div class="modal-overlay" id="attemptDetailModal">
+  <div class="modal modal-lg" style="max-width:860px">
+    <div class="modal-header">
+      <span class="modal-title" id="ad-title">Result Detail</span>
+      <button class="modal-close" onclick="closeModal('attemptDetailModal')">✕</button>
+    </div>
+    <div class="modal-body" id="ad-body">
+      <div class="loading"><span class="spin">⟳</span> Loading…</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('attemptDetailModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ JS ═══════════════════ -->
+<script>
+// ── CONFIG ────────────────────────────────────────────────────
+// Change this to your actual domain / path
+const API_BASE = './api';
+
+// ── STATE ────────────────────────────────────────────────────
+let allCategories = [];
+let allTags       = [];
+let bankFilters   = { category_id:'', subcategory_id:'', type:'', difficulty:'', tag_id:'', search:'' };
+let bankPage      = 1;
+let qTagsSelected = []; // tags attached to current question form
+let pickerAll     = []; // all bank questions for picker
+let pickerSel     = []; // selected question ids for test form
+let takeData      = null; // { test, answers, current, startTime, secondsLeft }
+let timerInterval = null;
+let pendingTestId = null; // test id waiting for taker modal
+
+// ── API HELPER ────────────────────────────────────────────────
+async function api(endpoint, action, params={}, body=null) {
+  const url = new URL(`${API_BASE}/${endpoint}.php`, location.href);
+  url.searchParams.set('action', action);
+  Object.entries(params).forEach(([k,v])=>{ if(v!==''&&v!=null) url.searchParams.set(k,v); });
+
+  let opts = {};
+  if (body) {
+    // Send as application/x-www-form-urlencoded — universally supported on shared hosting.
+    // Complex values (arrays/objects) are JSON-stringified; PHP auto-decodes them in body().
+    const encoded = Object.entries(body).map(([k, v]) => {
+      const val = (v !== null && typeof v === 'object') ? JSON.stringify(v) : (v ?? '');
+      return encodeURIComponent(k) + '=' + encodeURIComponent(val);
+    }).join('&');
+    opts = {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: encoded,
+    };
+  }
+
+  const res = await fetch(url, opts);
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.error || 'API error');
+  return data.data;
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────
+function navTo(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-btn').forEach(b=>b.classList.remove('active'));
+  const pg = document.getElementById('page-'+page);
+  if (pg) pg.classList.add('active');
+  const sb = document.getElementById('sb-'+page);
+  if (sb) sb.classList.add('active');
+
+  if (page==='dashboard')  loadDashboard();
+  if (page==='bank')       { loadBank(); loadBankCatSidebar(); }
+  if (page==='tests')      loadTests();
+  if (page==='results')    { loadResults(); loadTestFilterOptions(); }
+  if (page==='taxonomy')   loadTaxonomy();
+  if (page==='companies')  loadCompanies();
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────
+async function loadDashboard() {
+  try {
+    const stats = await api('attempts','stats');
+    document.getElementById('ds-questions').textContent = stats.total_questions||0;
+    document.getElementById('ds-tests').textContent     = stats.total_tests||0;
+    document.getElementById('ds-attempts').textContent  = stats.total_attempts||0;
+    document.getElementById('ds-passrate').textContent  = (stats.pass_rate||0)+'%';
+    document.getElementById('sb-bank-count').textContent= stats.total_questions||0;
+    document.getElementById('sb-tests-count').textContent=stats.total_tests||0;
+  } catch(e){}
+
+  try {
+    const tests = await api('tests','list');
+    _sortData.dashTests = tests;
+    renderDashTests();
+  } catch(e){ document.getElementById('dash-tests-table').innerHTML='<tr><td colspan="4">Error loading</td></tr>'; }
+
+  try {
+    const r = await api('attempts','list',{limit:50});
+    _sortData.dashResults = r.attempts;
+    renderDashResults();
+  } catch(e){}
+}
+
+function renderDashTests() {
+  const data = sortedData('dashTests').slice(0,5);
+  document.getElementById('dash-tests-table').innerHTML = data.map(t=>`
+    <tr>
+      <td><strong>${esc(t.title)}</strong></td>
+      <td>${t.question_count}</td>
+      <td>${t.attempt_count}</td>
+      <td><span class="badge ${t.status==='active'?'badge-green':'badge-amber'}">${t.status}</span></td>
+    </tr>`).join('') || '<tr><td colspan="4" class="loading">No tests yet</td></tr>';
+}
+
+function renderDashResults() {
+  const data = sortedData('dashResults').slice(0,5);
+  document.getElementById('dash-results-table').innerHTML = data.map(a=>`
+    <tr>
+      <td><strong>${esc(a.name)}</strong></td>
+      <td style="font-size:12px;color:var(--muted)">${esc(a.test_title)}</td>
+      <td><span class="badge ${a.score>=a.pass_mark?'badge-green':'badge-red'}">${a.score}%</span></td>
+    </tr>`).join('') || '<tr><td colspan="3">No results yet</td></tr>';
+}
+
+// ── QUESTION BANK ─────────────────────────────────────────────
+async function loadBank(page=1) {
+  bankPage = page;
+  document.getElementById('bank-list').innerHTML = '<div class="loading"><span class="spin">⟳</span> Loading…</div>';
+  try {
+    const data = await api('questions','list',{...bankFilters, page, limit:25});
+    document.getElementById('bank-subtitle').textContent = `${data.total} question${data.total!==1?'s':''} total`;
+    document.getElementById('qbf-all-count').textContent = data.total;
+
+    if (!data.questions.length) {
+      document.getElementById('bank-list').innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><h3>No questions found</h3><p>Try adjusting your filters or add a new question.</p></div>';
+      document.getElementById('bank-pagination').innerHTML='';
+      return;
+    }
+
+    const typeLabel = {multiple:'MCQ',truefalse:'T/F',short:'Short',multi:'Multi',order:'Order',fillnumber:'Fill №',filltext:'Fill Text'};
+    const diffLabel = {easy:'🟢',medium:'🟡',hard:'🔴'};
+
+    document.getElementById('bank-list').innerHTML = data.questions.map((q,i) => `
+      <div class="q-card ${bankSelected.has(q.id)?'q-selected':''}" id="qcard-${q.id}">
+        <div class="q-card-top">
+          <input type="checkbox" class="q-card-check" ${bankSelected.has(q.id)?'checked':''} onchange="toggleBankSelect(${q.id},this.checked)">
+          <div class="q-num-badge">${(page-1)*25+i+1}</div>
+          <div class="q-text">${esc(q.text)}</div>
+          <div style="display:flex;gap:6px;flex-shrink:0">
+            <button class="btn btn-outline btn-sm" onclick="editQuestion(${q.id})">✏</button>
+            <button class="btn btn-ghost btn-delete" onclick="deleteQuestion(${q.id})" style="color:var(--red)">🗑</button>
+          </div>
+        </div>
+        <div class="q-meta">
+          <span class="q-type-tag">${typeLabel[q.type]||q.type}</span>
+          <span title="Difficulty">${diffLabel[q.difficulty]||''}</span>
+          ${q.category_name?`<span class="badge badge-blue" style="background:${q.category_color}22;color:${q.category_color}">${esc(q.category_name)}</span>`:''}
+          ${q.subcategory_name?`<span class="badge badge-gray">${esc(q.subcategory_name)}</span>`:''}
+          ${(q.tags||[]).map(t=>`<span class="tag-pill">${esc(t.name)}</span>`).join('')}
+          ${q.benchmark_domains?q.benchmark_domains.split(',').map(d=>d.trim()).filter(Boolean).map(d=>`<span class="badge" style="background:#f0f4ff;color:#3a5abf;border:1px solid #c7d4f7">⬡ ${esc(d)}</span>`).join(''):''}
+
+        </div>
+      </div>`).join('');
+
+    // Pagination
+    let pg = '';
+    for (let p=1;p<=data.pages;p++) {
+      pg += `<button class="btn ${p===page?'btn-primary':'btn-outline'} btn-sm" onclick="loadBank(${p})">${p}</button>`;
+    }
+    document.getElementById('bank-pagination').innerHTML = pg;
+  } catch(e) {
+    document.getElementById('bank-list').innerHTML = `<div class="loading">Error: ${e.message}</div>`;
+  }
+}
+
+async function loadBankCatSidebar() {
+  try {
+    allCategories = await api('taxonomy','categories');
+    const el = document.getElementById('qb-cat-list');
+    el.innerHTML = allCategories.map(c => `
+      <div>
+        <button class="qb-filter-item" onclick="bankFilter('cat',${c.id})" style="font-weight:600">
+          <span style="width:8px;height:8px;border-radius:50%;background:${c.color};flex-shrink:0;display:inline-block"></span>
+          ${esc(c.name)}
+        </button>
+        ${c.subcategories.map(s=>`
+          <button class="qb-filter-item" onclick="bankFilter('sub',${s.id})" style="padding-left:28px;font-size:13px">
+            › ${esc(s.name)}
+          </button>`).join('')}
+      </div>`).join('');
+
+    // populate cat dropdown in question form
+    const qCat = document.getElementById('q-category');
+    qCat.innerHTML = '<option value="">— None —</option>' + allCategories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+
+    // populate tag filter
+    allTags = await api('taxonomy','tags');
+    document.getElementById('bank-tag-filter').innerHTML = '<option value="">All Tags</option>' + allTags.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');
+  } catch(e){}
+}
+
+function bankFilter(type, id='') {
+  document.querySelectorAll('.qb-filter-item').forEach(b=>b.classList.remove('active'));
+  bankFilters.category_id=''; bankFilters.subcategory_id=''; bankFilters.type=''; bankFilters.difficulty='';
+  if (type==='all') { document.getElementById('qbf-all').classList.add('active'); }
+  else if (type==='cat') { bankFilters.category_id=id; }
+  else if (type==='sub') { bankFilters.subcategory_id=id; }
+  loadBank(1);
+}
+function bankFilterType(t) { bankFilters.type=bankFilters.type===t?'':t; loadBank(1); }
+function bankFilterDiff(d) { bankFilters.difficulty=bankFilters.difficulty===d?'':d; loadBank(1); }
+function bankFilterTag(v)  { bankFilters.tag_id=v; loadBank(1); }
+function bankSearch(v)     { bankFilters.search=v; loadBank(1); }
+function clearBankFilters(){ bankFilters={category_id:'',subcategory_id:'',type:'',difficulty:'',tag_id:'',search:''}; document.getElementById('bank-search').value=''; document.getElementById('bank-tag-filter').value=''; loadBank(1); }
+
+// ── QUESTION FORM ─────────────────────────────────────────────
+function resetQuestionForm() {
+  document.getElementById('q-modal-title').textContent='Add Question';
+  document.getElementById('q-id').value='';
+  document.getElementById('q-text').value='';
+  document.getElementById('q-type').value='multiple';
+  document.getElementById('q-difficulty').value='medium';
+  document.getElementById('q-points').value='1';
+  document.getElementById('q-explanation').value='';
+  document.getElementById('q-benchmark-domains').value='';
+  document.getElementById('q-short-answer').value='';
+  document.getElementById('q-num-min').value='';
+  document.getElementById('q-num-max').value='';
+  document.getElementById('q-category').value='';
+  document.getElementById('q-subcategory').innerHTML='<option value="">— None —</option>';
+  // Reset image
+  document.getElementById('q-image-url').value='';
+  document.getElementById('q-image-file').value='';
+  document.getElementById('q-image-preview').style.display='none';
+  document.getElementById('q-image-remove').style.display='none';
+  document.getElementById('q-image-status').textContent='';
+  document.getElementById('q-image-thumb').src='';
+  qTagsSelected=[];
+  renderTagChips();
+  currentOptions = [];
+  onQTypeChange();
+  resetOptions();
+}
+
+function onQTypeChange() {
+  const type = document.getElementById('q-type').value;
+  const isTextOnly   = type==='filltext';
+  const isNumberOnly = type==='fillnumber';
+  const isOrder      = type==='order';
+  const hasOptions   = !isTextOnly && !isNumberOnly;
+
+  document.getElementById('q-options-wrap').style.display    = hasOptions ? '' : 'none';
+  document.getElementById('q-short-wrap').style.display      = isTextOnly ? '' : 'none';
+  document.getElementById('q-fillnumber-wrap').style.display = isNumberOnly ? '' : 'none';
+  document.getElementById('q-order-hint').style.display      = isOrder ? '' : 'none';
+  document.getElementById('add-opt-btn').style.display       = (type==='truefalse'||isOrder) ? 'none' : '';
+
+  if (type==='truefalse') {
+    setDefaultOptions([{text:'True',is_correct:0},{text:'False',is_correct:0}]);
+  } else if (type==='order') {
+    if (!currentOptions.length) setDefaultOptions([{text:'',is_correct:0},{text:'',is_correct:0},{text:'',is_correct:0}]);
+    else renderOptions();
+  } else if (type==='multiple'||type==='multi') {
+    if (!currentOptions.length) setDefaultOptions([{text:'',is_correct:0},{text:'',is_correct:0},{text:'',is_correct:0},{text:'',is_correct:0}]);
+    else renderOptions();
+  }
+}
+
+let currentOptions = [];
+function resetOptions() { currentOptions=[{text:'',is_correct:0},{text:'',is_correct:0},{text:'',is_correct:0},{text:'',is_correct:0}]; renderOptions(); }
+function setDefaultOptions(opts) { currentOptions=opts.map(o=>({...o})); renderOptions(); }
+
+function renderOptions() {
+  const type = document.getElementById('q-type').value;
+  const isMulti = type==='multi';
+  const isOrder = type==='order';
+  const list = document.getElementById('q-options-list');
+
+  if (isOrder) {
+    // For order type: show numbered items with move up/down buttons, no is_correct toggle
+    list.innerHTML = currentOptions.map((o,i)=>`
+      <div class="option-builder-row">
+        <span style="font-size:12px;font-weight:700;color:var(--muted);min-width:22px;text-align:center">${i+1}</span>
+        <input class="opt-input" value="${esc(o.text)}" placeholder="Item ${i+1}" oninput="currentOptions[${i}].text=this.value">
+        <button class="btn btn-ghost btn-sm" onclick="moveOption(${i},-1)" ${i===0?'disabled':''} title="Move up" style="padding:4px 7px;font-size:13px">↑</button>
+        <button class="btn btn-ghost btn-sm" onclick="moveOption(${i},1)" ${i===currentOptions.length-1?'disabled':''} title="Move down" style="padding:4px 7px;font-size:13px">↓</button>
+        <button class="opt-del" onclick="removeOption(${i})">✕</button>
+      </div>`).join('');
+    // Show the "Add item" button for order type
+    document.getElementById('add-opt-btn').style.display='';
+    document.getElementById('add-opt-btn').textContent='+ Add Item';
+  } else {
+    document.getElementById('add-opt-btn').textContent='+ Add Option';
+    list.innerHTML = currentOptions.map((o,i)=>`
+      <div class="option-builder-row">
+        <button class="opt-correct-btn ${o.is_correct?'correct':''}" onclick="toggleCorrect(${i})" title="${isMulti?'Toggle correct':'Mark correct'}">${o.is_correct?'✓':''}</button>
+        <input class="opt-input" value="${esc(o.text)}" placeholder="Option ${String.fromCharCode(65+i)}" oninput="currentOptions[${i}].text=this.value">
+        ${type!=='truefalse'?`<button class="opt-del" onclick="removeOption(${i})">✕</button>`:''}
+      </div>`).join('');
+  }
+}
+
+function moveOption(i, dir) {
+  const j = i + dir;
+  if (j < 0 || j >= currentOptions.length) return;
+  [currentOptions[i], currentOptions[j]] = [currentOptions[j], currentOptions[i]];
+  renderOptions();
+}
+
+function toggleCorrect(i) {
+  const type = document.getElementById('q-type').value;
+  if (type==='multi') { currentOptions[i].is_correct = currentOptions[i].is_correct?0:1; }
+  else { currentOptions.forEach((o,j)=>o.is_correct=(j===i?1:0)); }
+  renderOptions();
+}
+function addOption() { currentOptions.push({text:'',is_correct:0}); renderOptions(); }
+function removeOption(i) { currentOptions.splice(i,1); renderOptions(); }
+
+async function uploadQuestionImage(input) {
+  const file = input.files[0];
+  if (!file) return;
+  document.getElementById('q-image-status').textContent = 'Uploading…';
+  document.getElementById('q-image-remove').style.display = 'none';
+  document.getElementById('q-image-preview').style.display = 'none';
+  const fd = new FormData();
+  fd.append('file', file);
+  try {
+    const base = window.location.pathname.replace(/[^/]*$/, '');
+    const resp = await fetch(base + 'api/upload.php', {method:'POST', body:fd});
+    const json = await resp.json();
+    if (!json.ok) throw new Error(json.error||'Upload failed');
+    document.getElementById('q-image-url').value = json.data.url;
+    document.getElementById('q-image-thumb').src = json.data.url;
+    document.getElementById('q-image-preview').style.display = '';
+    document.getElementById('q-image-remove').style.display = '';
+    document.getElementById('q-image-status').textContent = '';
+    toast('Image uploaded!', 'success');
+  } catch(e) {
+    document.getElementById('q-image-status').textContent = 'Upload failed: ' + e.message;
+    toast('Image upload failed: ' + e.message, 'error');
+  }
+  input.value = '';
+}
+
+function removeQuestionImage() {
+  document.getElementById('q-image-url').value = '';
+  document.getElementById('q-image-thumb').src = '';
+  document.getElementById('q-image-preview').style.display = 'none';
+  document.getElementById('q-image-remove').style.display = 'none';
+  document.getElementById('q-image-status').textContent = '';
+}
+
+function loadSubcats(catId) {
+  const cat = allCategories.find(c=>c.id==catId);
+  const sel = document.getElementById('q-subcategory');
+  sel.innerHTML = '<option value="">— None —</option>' + (cat?cat.subcategories.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join(''):'');
+}
+
+async function editQuestion(id) {
+  try {
+    const q = await api('questions','get',{id});
+    resetQuestionForm();
+    document.getElementById('q-modal-title').textContent='Edit Question';
+    document.getElementById('q-id').value=q.id;
+    document.getElementById('q-text').value=q.text;
+    document.getElementById('q-type').value=q.type;
+    document.getElementById('q-difficulty').value=q.difficulty;
+    document.getElementById('q-points').value=q.points;
+    document.getElementById('q-explanation').value=q.explanation||'';
+    document.getElementById('q-benchmark-domains').value=q.benchmark_domains||'';
+    document.getElementById('q-category').value=q.category_id||'';
+    loadSubcats(q.category_id);
+    document.getElementById('q-subcategory').value=q.subcategory_id||'';
+
+    // Type-specific fields
+    if (q.type==='filltext'||q.type==='short') {
+      const ans = q.options&&q.options.length ? q.options[0].text : (q.answer||'');
+      document.getElementById('q-short-answer').value=ans;
+    } else if (q.type==='fillnumber') {
+      const opt = q.options&&q.options.length ? q.options[0].text : '';
+      const parts = opt.split('|');
+      document.getElementById('q-num-min').value = parts[0]||'';
+      document.getElementById('q-num-max').value = parts[1]||'';
+    } else {
+      // multiple / truefalse / multi / order — load options sorted by sort_order
+      const sorted = [...(q.options||[])].sort((a,b)=>a.sort_order-b.sort_order);
+      currentOptions = sorted.map(o=>({text:o.text,is_correct:o.is_correct}));
+    }
+
+    // Image
+    if (q.image_url) {
+      document.getElementById('q-image-url').value=q.image_url;
+      document.getElementById('q-image-thumb').src=q.image_url;
+      document.getElementById('q-image-preview').style.display='';
+      document.getElementById('q-image-remove').style.display='';
+      document.getElementById('q-image-status').textContent='';
+    }
+
+    onQTypeChange();
+    if (q.type!=='filltext'&&q.type!=='short'&&q.type!=='fillnumber') renderOptions();
+
+    // tags
+    qTagsSelected = q.tags.map(t=>({id:t.id,name:t.name}));
+    renderTagChips();
+    openModal('questionModal');
+  } catch(e){ toast('Error loading question','error'); }
+}
+
+async function saveQuestion() {
+  const text = document.getElementById('q-text').value.trim();
+  if (!text) { toast('Question text required','error'); return; }
+  const type = document.getElementById('q-type').value;
+
+  let options = [];
+
+  if (type==='filltext'||type==='short') {
+    const ans = document.getElementById('q-short-answer').value.trim();
+    if (!ans) { toast('Please enter the correct answer','error'); return; }
+    options = [{text: ans, is_correct: 1}];
+  } else if (type==='fillnumber') {
+    const min = document.getElementById('q-num-min').value.trim();
+    const max = document.getElementById('q-num-max').value.trim();
+    if (min===''||max==='') { toast('Please set min and max values','error'); return; }
+    options = [{text: min+'|'+max, is_correct: 1}];
+  } else {
+    options = currentOptions.filter(o=>o.text.trim());
+    if (!options.length) { toast('Please add at least one option','error'); return; }
+    if (type!=='order' && !options.some(o=>o.is_correct)) {
+      toast('Please mark at least one correct answer','error'); return;
+    }
+  }
+
+  const payload = {
+    id:            document.getElementById('q-id').value||null,
+    text, type,
+    category_id:    document.getElementById('q-category').value||null,
+    subcategory_id: document.getElementById('q-subcategory').value||null,
+    difficulty:     document.getElementById('q-difficulty').value,
+    points:         parseInt(document.getElementById('q-points').value)||1,
+    explanation:       document.getElementById('q-explanation').value,
+    benchmark_domains: document.getElementById('q-benchmark-domains').value.trim()||null,
+    image_url:         document.getElementById('q-image-url').value||null,
+    options,
+    tag_ids: qTagsSelected.map(t=>t.id),
+  };
+
+  try {
+    await api('questions','save',{},payload);
+    toast(payload.id?'Question updated!':'Question added!','success');
+    closeModal('questionModal');
+    loadBank(bankPage);
+  } catch(e){ toast(e.message,'error'); }
+}
+
+
+// ── QUESTION BANK MULTI-SELECT ────────────────────────────────
+let bankSelected = new Set();
+
+function toggleBankSelect(id, checked) {
+  if (checked) bankSelected.add(id); else bankSelected.delete(id);
+  const card = document.getElementById('qcard-'+id);
+  if (card) card.classList.toggle('q-selected', checked);
+  updateBankBulkBar();
+}
+
+function toggleSelectAllBank(checked) {
+  document.querySelectorAll('.q-card-check').forEach(cb => {
+    const id = parseInt(cb.closest('.q-card').id.replace('qcard-',''));
+    cb.checked = checked;
+    if (checked) bankSelected.add(id); else bankSelected.delete(id);
+    cb.closest('.q-card').classList.toggle('q-selected', checked);
+  });
+  updateBankBulkBar();
+}
+
+function clearBankSelection() {
+  bankSelected.clear();
+  document.querySelectorAll('.q-card-check').forEach(cb => { cb.checked=false; cb.closest('.q-card').classList.remove('q-selected'); });
+  document.getElementById('bank-select-all').checked = false;
+  updateBankBulkBar();
+}
+
+function updateBankBulkBar() {
+  const bar = document.getElementById('bank-bulk-bar');
+  const n = bankSelected.size;
+  bar.style.display = n > 0 ? 'flex' : 'none';
+  document.getElementById('bank-bulk-count').textContent = n + ' question' + (n!==1?'s':'') + ' selected';
+}
+
+async function deleteSelectedQuestions() {
+  const ids = [...bankSelected];
+  if (!ids.length) return;
+  if (!confirm(`Delete ${ids.length} selected question${ids.length!==1?'s':''}? This cannot be undone.`)) return;
+  try {
+    await Promise.all(ids.map(id => api('questions','delete',{},{id})));
+    toast(`Deleted ${ids.length} question${ids.length!==1?'s':''}`, 'error');
+    bankSelected.clear();
+    loadBank(bankPage);
+  } catch(e) { toast(e.message,'error'); }
+}
+
+async function deleteQuestion(id) {
+  if (!confirm('Delete this question?')) return;
+  try { await api('questions','delete',{},{id}); toast('Deleted','error'); loadBank(bankPage); }
+  catch(e){ toast(e.message,'error'); }
+}
+
+// ── TAGS INPUT ────────────────────────────────────────────────
+function renderTagChips() {
+  document.getElementById('q-tag-chips').innerHTML = qTagsSelected.map(t=>`
+    <span class="tag-chip">${esc(t.name)}<button onclick="removeTagChip(${t.id})">×</button></span>`).join('');
+}
+function removeTagChip(id) { qTagsSelected=qTagsSelected.filter(t=>t.id!=id); renderTagChips(); }
+function searchTags(val) {
+  const dd = document.getElementById('q-tags-dropdown');
+  if (!val.trim()) { dd.style.display='none'; return; }
+  const matches = allTags.filter(t=>t.name.includes(val.toLowerCase())&&!qTagsSelected.find(s=>s.id===t.id));
+  if (!matches.length) { dd.style.display='none'; return; }
+  dd.style.display='block';
+  dd.innerHTML = matches.slice(0,8).map(t=>`<div class="tags-dropdown-item" onclick="selectTag(${t.id},'${esc(t.name)}')">${esc(t.name)}</div>`).join('');
+}
+function selectTag(id,name) {
+  qTagsSelected.push({id,name});
+  renderTagChips();
+  document.getElementById('q-tag-input').value='';
+  document.getElementById('q-tags-dropdown').style.display='none';
+}
+function tagInputKey(e) {
+  if (e.key==='Enter'||e.key===',') { e.preventDefault();
+    const val = document.getElementById('q-tag-input').value.trim();
+    if (!val) return;
+    const existing = allTags.find(t=>t.name===val.toLowerCase());
+    if (existing) { selectTag(existing.id,existing.name); return; }
+    // create new tag on-the-fly
+    api('taxonomy','save_tag',{},{name:val}).then(t=>{ allTags.push(t); selectTag(t.id,t.name); }).catch(()=>{});
+  }
+}
+
+// ── IMPORT ────────────────────────────────────────────────────
+// CSV import helpers
+let _csvParsed = [];
+
+function parseCSVLine(line) {
+  const result = [];
+  let cur = '', inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"') { inQ = !inQ; }
+    else if (c === ',' && !inQ) { result.push(cur.trim()); cur = ''; }
+    else { cur += c; }
+  }
+  result.push(cur.trim());
+  return result;
+}
+
+function parseCSV(text) {
+  const lines = text.trim().split(/\r?\n/);
+  if (lines.length < 2) return [];
+  const headers = parseCSVLine(lines[0]).map(h => h.toLowerCase().replace(/^"|"$/g,'').trim());
+  const get = (row, col) => (row[headers.indexOf(col)] || '').replace(/^"|"$/g,'').trim();
+  const questions = [];
+  for (let i = 1; i < lines.length; i++) {
+    if (!lines[i].trim()) continue;
+    const row = parseCSVLine(lines[i]);
+    const text = get(row,'text');
+    if (!text) continue;
+    const type       = get(row,'type')       || 'multiple';
+    const difficulty = get(row,'difficulty') || 'medium';
+    const _category         = get(row,'category');
+    const _subcategory      = get(row,'subcategory');
+    const tagsRaw           = get(row,'tags');
+    const _tags             = tagsRaw ? tagsRaw.split(',').map(t=>t.trim()).filter(Boolean) : [];
+    const _benchmark_domains = get(row,'benchmark_domains') || '';
+    const correctRaw        = get(row,'correct');
+    const correct      = correctRaw ? correctRaw.split(',').map(n=>parseInt(n)).filter(n=>!isNaN(n)) : [];
+    let options = [];
+    if (type === 'fillnumber' || type === 'filltext') {
+      const ans = get(row,'option_1');
+      options = [{ text: ans, is_correct: 1, sort_order: 0 }];
+    } else if (type === 'truefalse') {
+      options = [
+        { text: 'True',  is_correct: correct.includes(1) ? 1 : 0, sort_order: 0 },
+        { text: 'False', is_correct: correct.includes(2) ? 1 : 0, sort_order: 1 },
+      ];
+    } else {
+      for (let o = 1; o <= 6; o++) {
+        const optText = get(row, `option_${o}`);
+        if (!optText) break;
+        options.push({ text: optText, is_correct: correct.includes(o) ? 1 : 0, sort_order: o - 1 });
+      }
+    }
+    questions.push({ text, type, difficulty, options, _category, _subcategory, _tags, benchmark_domains: _benchmark_domains });
+  }
+  return questions;
+}
+
+function previewCSVImport(input) {
+  const file = input.files[0];
+  const preview = document.getElementById('import-csv-preview');
+  const btn = document.getElementById('import-csv-btn');
+  _csvParsed = [];
+  if (!file) { preview.style.display='none'; btn.disabled=true; return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      _csvParsed = parseCSV(e.target.result);
+      if (!_csvParsed.length) { preview.style.display='block'; preview.textContent='No valid rows found. Check your CSV format.'; btn.disabled=true; return; }
+      preview.style.display='block';
+      preview.innerHTML = `<strong style="color:var(--ink)">${_csvParsed.length} question${_csvParsed.length!==1?'s':''} ready to import</strong> — `
+        + _csvParsed.slice(0,3).map(q=>`"${esc(q.text.slice(0,50))}${q.text.length>50?'…':''}"` ).join(', ')
+        + (_csvParsed.length > 3 ? ` … and ${_csvParsed.length - 3} more` : '');
+      btn.disabled = false;
+    } catch(err) { preview.style.display='block'; preview.textContent='Parse error: '+err.message; btn.disabled=true; }
+  };
+  reader.readAsText(file);
+}
+
+function downloadCSVTemplate() {
+  const rows = [
+    'text,type,difficulty,category,subcategory,tags,benchmark_domains,option_1,option_2,option_3,option_4,option_5,option_6,correct',
+    '"What does BIM stand for?",multiple,easy,BIM Fundamentals,Definitions,"BIM,Standards","Documentation, Coordination",Building Information Modeling,British Information Management,Basic Information Model,Broad Infrastructure Method,,,1',
+    '"Which of these are valid LOD levels? (select all)",multi,medium,BIM Fundamentals,LOD,"LOD,BIM","Design, Documentation",LOD 100,LOD 200,LOD 300,LOD 500,,,"1,2,3,4"',
+    '"True or False: BIM can reduce construction waste",truefalse,easy,Sustainability,,,"Sustainability",,,,,,,,1',
+    '"What file format is used for BIM open data exchange?",filltext,medium,BIM Fundamentals,Standards,BIM,"Coordination",,,,,,, IFC',
+    '"What is the minimum LOD for construction documents (enter number only)?",fillnumber,hard,BIM Fundamentals,LOD,,"Documentation",,300,,,,,, ',
+  ];
+  const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'questions_template.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+async function importQuestionsCSV() {
+  if (!_csvParsed.length) { toast('No questions parsed — please select a CSV file','error'); return; }
+  const btn = document.getElementById('import-csv-btn');
+  btn.disabled = true; btn.textContent = 'Resolving…';
+  try {
+    // ── 1. Load existing taxonomy ──────────────────────────────
+    const [catData, tagData] = await Promise.all([
+      api('taxonomy','categories'),
+      api('taxonomy','tags'),
+    ]);
+
+    // case-insensitive maps: name → object
+    const catMap = {};  // catName.lower → {id, name, subcategories:[]}
+    catData.forEach(c => { catMap[c.name.toLowerCase()] = c; });
+    const tagMap = {};  // tagName.lower → id
+    tagData.forEach(t => { tagMap[t.name.toLowerCase()] = t.id; });
+
+    // ── 2. Collect unique names needed ─────────────────────────
+    const neededCats = new Set();
+    const neededSubs = new Map(); // "cat|||sub" → {cat, sub}
+    const neededTags = new Set();
+    for (const q of _csvParsed) {
+      if (q._category) neededCats.add(q._category);
+      if (q._category && q._subcategory)
+        neededSubs.set(q._category + '|||' + q._subcategory, { cat: q._category, sub: q._subcategory });
+      for (const t of (q._tags || [])) neededTags.add(t);
+    }
+
+    // ── 3. Create missing categories ──────────────────────────
+    for (const name of neededCats) {
+      if (!catMap[name.toLowerCase()])
+        await api('taxonomy','save_category',{},{name});
+    }
+
+    // ── 4. Re-fetch categories (get fresh IDs incl. new ones) ─
+    const freshCats = await api('taxonomy','categories');
+    freshCats.forEach(c => { catMap[c.name.toLowerCase()] = c; });
+
+    // ── 5. Create missing subcategories ───────────────────────
+    for (const [, {cat, sub}] of neededSubs) {
+      const catObj = catMap[cat.toLowerCase()];
+      if (!catObj) continue;
+      const exists = (catObj.subcategories || []).find(s => s.name.toLowerCase() === sub.toLowerCase());
+      if (!exists)
+        await api('taxonomy','save_subcategory',{},{name: sub, category_id: catObj.id});
+    }
+
+    // ── 6. Re-fetch categories again (get new subcategory IDs) ─
+    const freshCats2 = await api('taxonomy','categories');
+    freshCats2.forEach(c => { catMap[c.name.toLowerCase()] = c; });
+
+    // ── 7. Create missing tags ─────────────────────────────────
+    for (const name of neededTags) {
+      if (!tagMap[name.toLowerCase()]) {
+        const t = await api('taxonomy','save_tag',{},{name});
+        if (t && t.id) tagMap[name.toLowerCase()] = t.id;
+      }
+    }
+    // Re-fetch tags in case save_tag doesn't return the object
+    const freshTags = await api('taxonomy','tags');
+    freshTags.forEach(t => { tagMap[t.name.toLowerCase()] = t.id; });
+
+    // ── 8. Resolve names → IDs in each question ───────────────
+    const questions = _csvParsed.map(q => {
+      const out = { text: q.text, type: q.type, difficulty: q.difficulty, options: q.options, benchmark_domains: q.benchmark_domains||null };
+      if (q._category) {
+        const catObj = catMap[q._category.toLowerCase()];
+        if (catObj) {
+          out.category_id = catObj.id;
+          if (q._subcategory) {
+            const subObj = (catObj.subcategories || []).find(s => s.name.toLowerCase() === q._subcategory.toLowerCase());
+            if (subObj) out.subcategory_id = subObj.id;
+          }
+        }
+      }
+      if (q._tags && q._tags.length) {
+        out.tag_ids = q._tags.map(t => tagMap[t.toLowerCase()]).filter(Boolean);
+      }
+      return out;
+    });
+
+    // ── 9. Bulk import ─────────────────────────────────────────
+    btn.textContent = 'Importing…';
+    const r = await api('questions','bulk_import',{},{questions});
+    toast(`Imported ${r.inserted} question${r.inserted!==1?'s':''}!`,'success');
+    closeModal('importModal');
+    _csvParsed = [];
+    document.getElementById('import-csv-file').value = '';
+    document.getElementById('import-csv-preview').style.display = 'none';
+    loadBank(1);
+  } catch(e) {
+    toast(e.message,'error');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Import';
+  }
+}
+
+// ── TEST CREATE PAGE ─────────────────────────────────────────
+const tcTypeLabel = {multiple:'MCQ',truefalse:'T/F',multi:'Multi',order:'Order',fillnumber:'Fill №',filltext:'Fill Text'};
+let tcFilterState = {search:'',catId:'',subId:'',tagId:''};
+
+async function openTestCreatePage(id=null) {
+  // Reset fields
+  document.getElementById('tc-page-title').textContent = id ? 'Edit Test' : 'Create Test';
+  ['t-id','t-title','t-desc'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('t-time').value='20';
+  document.getElementById('t-pass').value='70';
+  document.getElementById('t-shuffle-q').className='toggle';
+  document.getElementById('t-shuffle-a').className='toggle on';
+  document.getElementById('t-show-result').className='toggle on';
+  pickerSel=[];
+  tcFilterState={search:'',catId:'',subId:'',tagId:''};
+
+  // Show page
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-test-create').classList.add('active');
+  document.getElementById('sb-tests')?.classList.add('active');
+
+  // Load questions and filters in parallel
+  document.getElementById('tc-avail-tbody').innerHTML='<tr><td colspan="4" class="loading"><span class="spin">⟳</span> Loading…</td></tr>';
+  const [,] = await Promise.all([tcLoadFilters(), loadPickerAll()]);
+
+  // If editing, load test data
+  if (id) {
+    try {
+      const t = await api('tests','get',{id});
+      document.getElementById('t-id').value=t.id;
+      document.getElementById('t-title').value=t.title;
+      document.getElementById('t-desc').value=t.description||'';
+      document.getElementById('t-time').value=t.time_limit;
+      document.getElementById('t-pass').value=t.pass_mark;
+      if(t.shuffle_q) document.getElementById('t-shuffle-q').classList.add('on');
+      if(!t.shuffle_a) document.getElementById('t-shuffle-a').classList.remove('on');
+      if(!t.show_result) document.getElementById('t-show-result').classList.remove('on');
+      pickerSel = t.questions.map(q=>q.id);
+    } catch(e){ toast('Error loading test','error'); }
+  }
+  tcRenderAvail();
+  tcRenderSel();
+}
+
+async function tcLoadFilters() {
+  try {
+    if (!allCategories.length) allCategories = await api('taxonomy','categories');
+    if (!allTags.length) allTags = await api('taxonomy','tags');
+  } catch(e) {}
+  const catEl = document.getElementById('tc-cat');
+  catEl.innerHTML = '<option value="">All Categories</option>'
+    + allCategories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  const tagEl = document.getElementById('tc-tag');
+  tagEl.innerHTML = '<option value="">All Tags</option>'
+    + allTags.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');
+  document.getElementById('tc-sub').innerHTML='<option value="">All Subcategories</option>';
+}
+
+function tcCatChange() {
+  const catId = document.getElementById('tc-cat').value;
+  const subEl = document.getElementById('tc-sub');
+  const cat   = allCategories.find(c=>c.id==catId);
+  subEl.innerHTML = '<option value="">All Subcategories</option>'
+    + (cat?.subcategories||[]).map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
+  tcFilter();
+}
+
+function tcFilter() {
+  tcFilterState = {
+    search: document.getElementById('tc-search').value.toLowerCase(),
+    catId:  document.getElementById('tc-cat').value,
+    subId:  document.getElementById('tc-sub').value,
+    tagId:  document.getElementById('tc-tag').value,
+  };
+  tcRenderAvail();
+}
+
+function tcGetFiltered() {
+  const {search,catId,subId,tagId} = tcFilterState;
+  return pickerAll.filter(q => {
+    if (pickerSel.includes(q.id)) return false;
+    if (search && !q.text.toLowerCase().includes(search)) return false;
+    if (catId && q.category_id != catId) return false;
+    if (subId && q.subcategory_id != subId) return false;
+    if (tagId && !(q.tags||[]).some(t=>t.id==tagId)) return false;
+    return true;
+  });
+}
+
+function tcRenderAvail() {
+  const data = tcGetFiltered();
+  document.getElementById('tc-avail-count').textContent = `${data.length} question${data.length!==1?'s':''}`;
+  document.getElementById('tc-avail-tbody').innerHTML = data.length
+    ? data.map((q,i)=>`
+        <tr>
+          <td style="color:var(--muted);font-size:12px;text-align:center">${i+1}</td>
+          <td>
+            <div style="font-size:13px;line-height:1.4">${esc(q.text.slice(0,90))}${q.text.length>90?'…':''}</div>
+            ${q.category_name?`<div style="font-size:11px;color:var(--muted);margin-top:2px">${esc(q.category_name)}${q.subcategory_name?' › '+esc(q.subcategory_name):''}</div>`:''}
+          </td>
+          <td><span class="badge badge-blue" style="font-size:9px">${tcTypeLabel[q.type]||q.type}</span></td>
+          <td><button onclick="tcAdd(${q.id})" style="background:none;border:none;cursor:pointer;color:var(--accent);font-size:22px;line-height:1;padding:2px 6px;font-weight:300" title="Add to test">＋</button></td>
+        </tr>`).join('')
+    : '<tr><td colspan="4" style="padding:24px;text-align:center;color:var(--muted);font-size:13px">No questions match the current filters.</td></tr>';
+}
+
+function tcRenderSel() {
+  const data = pickerAll.filter(q=>pickerSel.includes(q.id));
+  document.getElementById('tc-sel-count').textContent = `${data.length} selected`;
+  document.getElementById('tc-sel-tbody').innerHTML = data.length
+    ? data.map((q,i)=>`
+        <tr style="background:var(--accent-light)">
+          <td style="color:var(--muted);font-size:12px;text-align:center">${i+1}</td>
+          <td>
+            <div style="font-size:13px;line-height:1.4">${esc(q.text.slice(0,90))}${q.text.length>90?'…':''}</div>
+            ${q.category_name?`<div style="font-size:11px;color:var(--muted);margin-top:2px">${esc(q.category_name)}${q.subcategory_name?' › '+esc(q.subcategory_name):''}</div>`:''}
+          </td>
+          <td><span class="badge badge-blue" style="font-size:9px">${tcTypeLabel[q.type]||q.type}</span></td>
+          <td><button onclick="tcRemove(${q.id})" style="background:none;border:none;cursor:pointer;color:var(--red);font-size:20px;line-height:1;padding:2px 6px" title="Remove">✕</button></td>
+        </tr>`).join('')
+    : '<tr><td colspan="4" style="padding:24px;text-align:center;color:var(--muted);font-size:13px">No questions selected yet.<br><span style="font-size:20px;color:var(--accent)">＋</span> Click a question on the left to add it.</td></tr>';
+}
+
+function tcAdd(id) {
+  if (!pickerSel.includes(id)) pickerSel.push(id);
+  tcRenderAvail();
+  tcRenderSel();
+}
+
+function tcRemove(id) {
+  pickerSel = pickerSel.filter(x=>x!==id);
+  tcRenderAvail();
+  tcRenderSel();
+}
+
+// ── TESTS ─────────────────────────────────────────────────────
+async function loadTests() {
+  try {
+    const tests = await api('tests','list');
+    _sortData.tests = tests;
+    renderTests();
+  } catch(e){ document.getElementById('tests-table').innerHTML='<tr><td colspan="7">Error loading tests</td></tr>'; }
+}
+
+function renderTests() {
+  const tests = sortedData('tests');
+  document.getElementById('tests-table').innerHTML = tests.map(t=>`
+    <tr>
+      <td><strong>${esc(t.title)}</strong><div style="font-size:12px;color:var(--muted)">${esc(t.description||'')}</div></td>
+      <td>${t.question_count}</td>
+      <td>${t.time_limit?t.time_limit+'m':'—'}</td>
+      <td>${t.pass_mark}%</td>
+      <td>${t.attempt_count}</td>
+      <td><span class="badge ${t.status==='active'?'badge-green':'badge-amber'}">${t.status}</span></td>
+      <td><div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn btn-outline btn-sm" onclick="editTest(${t.id})">✏ Edit</button>
+        <button class="btn btn-primary btn-sm" onclick="window.open('take.php?test_id=${t.id}','_blank')">▶ Preview</button>
+        <button class="btn btn-outline btn-sm" onclick="openSharePanel(${t.id},'${esc(t.title)}')" style="color:var(--gold);border-color:var(--gold)">⤷ Share</button>
+        <button class="btn btn-ghost btn-sm" onclick="toggleTestStatus(${t.id})">⟳</button>
+        <button class="btn btn-ghost btn-delete" style="color:var(--red)" onclick="deleteTest(${t.id})">🗑</button>
+      </div></td>
+    </tr>`).join('') || '<tr><td colspan="7" class="loading">No tests yet. Create one!</td></tr>';
+}
+
+function resetTestForm() { openTestCreatePage(); }
+
+async function loadPickerAll() {
+  try {
+    const data = await api('questions','list',{limit:500});
+    pickerAll = data.questions;
+    renderPicker();
+  } catch(e){}
+}
+
+function renderPicker(filter='') {
+  const avail = pickerAll.filter(q=>!pickerSel.includes(q.id)&&(!filter||q.text.toLowerCase().includes(filter.toLowerCase())));
+  const selQs  = pickerAll.filter(q=>pickerSel.includes(q.id));
+
+  document.getElementById('picker-available').innerHTML = avail.map(q=>`
+    <div class="picker-item" onclick="addToPicker(${q.id})">
+      <div class="pi-text">${esc(q.text.slice(0,80))}${q.text.length>80?'…':''}
+        <div class="pi-cat">${q.category_name||'Uncategorised'} ${q.subcategory_name?'› '+q.subcategory_name:''}</div>
+      </div>
+      <span style="color:var(--accent);font-size:18px">＋</span>
+    </div>`).join('') || '<div style="padding:16px;font-size:13px;color:var(--muted)">No questions match.</div>';
+
+  document.getElementById('picker-selected').innerHTML = selQs.map(q=>`
+    <div class="picker-item" onclick="removeFromPicker(${q.id})" style="border-color:var(--accent);background:var(--accent-light)">
+      <div class="pi-text">${esc(q.text.slice(0,80))}${q.text.length>80?'…':''}
+        <div class="pi-cat">${q.category_name||'Uncategorised'}</div>
+      </div>
+      <span style="color:var(--red);font-size:18px">✕</span>
+    </div>`).join('') || '<div style="padding:16px;font-size:13px;color:var(--muted)">Click questions on the left to add them.</div>';
+
+  document.getElementById('picker-count').textContent = pickerSel.length+' selected';
+}
+
+function filterPicker(v) { renderPicker(v); }
+function addToPicker(id) { if(!pickerSel.includes(id)) pickerSel.push(id); renderPicker(document.getElementById('picker-search').value); }
+function removeFromPicker(id) { pickerSel=pickerSel.filter(x=>x!==id); renderPicker(document.getElementById('picker-search').value); }
+
+async function editTest(id) { openTestCreatePage(id); }
+
+async function saveTest() {
+  const title = document.getElementById('t-title').value.trim();
+  if (!title) { toast('Title required','error'); return; }
+  const payload = {
+    id:           document.getElementById('t-id').value||null,
+    title,
+    description:  document.getElementById('t-desc').value,
+    time_limit:   parseInt(document.getElementById('t-time').value)||0,
+    pass_mark:    parseInt(document.getElementById('t-pass').value)||70,
+    shuffle_q:    document.getElementById('t-shuffle-q').classList.contains('on')?1:0,
+    shuffle_a:    document.getElementById('t-shuffle-a').classList.contains('on')?1:0,
+    show_result:  document.getElementById('t-show-result').classList.contains('on')?1:0,
+    status:       'draft',
+    question_ids: pickerSel,
+  };
+  try {
+    await api('tests','save',{},payload);
+    toast(payload.id?'Test updated!':'Test created!','success');
+    navTo('tests');
+  } catch(e){ toast(e.message,'error'); }
+}
+
+async function deleteTest(id) {
+  if (!confirm('Delete this test?')) return;
+  try { await api('tests','delete',{},{id}); toast('Deleted','error'); loadTests(); }
+  catch(e){ toast(e.message,'error'); }
+}
+
+async function toggleTestStatus(id) {
+  try {
+    const r = await api('tests','toggle_status',{},{id});
+    toast(`Test is now ${r.status}`,'success');
+    loadTests();
+  } catch(e){ toast(e.message,'error'); }
+}
+
+// ── TAKE TEST ─────────────────────────────────────────────────
+function promptTakeTest(id, title) {
+  pendingTestId = id;
+  document.getElementById('taker-test-title').textContent = 'Start: '+title;
+  document.getElementById('taker-name').value='';
+  document.getElementById('taker-email').value='';
+  openModal('takerModal');
+}
+
+async function beginTest() {
+  const name  = document.getElementById('taker-name').value.trim()||'Anonymous';
+  const email = document.getElementById('taker-email').value.trim();
+  closeModal('takerModal');
+  try {
+    const test = await api('tests','get',{id:pendingTestId});
+    if (!test.questions.length) { toast('This test has no questions','error'); return; }
+
+    let questions = [...test.questions];
+    if (test.shuffle_q) questions = questions.sort(()=>Math.random()-.5);
+    if (test.shuffle_a) questions = questions.map(q=>({...q,options:[...q.options].sort(()=>Math.random()-.5)}));
+
+    takeData = {
+      test, questions, name, email,
+      current: 0,
+      answers: Array(questions.length).fill(null),
+      startTime: Date.now(),
+      secondsLeft: test.time_limit ? test.time_limit*60 : null,
+      finished: false,
+    };
+
+    clearInterval(timerInterval);
+    if (takeData.secondsLeft) timerInterval = setInterval(tickTimer,1000);
+
+    navTo('take');
+    renderTake();
+  } catch(e){ toast('Error loading test: '+e.message,'error'); }
+}
+
+function tickTimer() {
+  if (!takeData||takeData.finished) { clearInterval(timerInterval); return; }
+  takeData.secondsLeft--;
+  const el = document.getElementById('take-timer');
+  if (el) {
+    const m=Math.floor(takeData.secondsLeft/60), s=takeData.secondsLeft%60;
+    el.textContent=`${m}:${s.toString().padStart(2,'0')}`;
+    el.className='timer'+(takeData.secondsLeft<60?' warning':'');
+  }
+  if (takeData.secondsLeft<=0) { clearInterval(timerInterval); submitTest(); }
+}
+
+function renderTake() {
+  const {questions,current,answers,test} = takeData;
+  const q = questions[current];
+  const total = questions.length;
+  const pct = Math.round((current/total)*100);
+  const letters = ['A','B','C','D','E','F'];
+
+  // Build image HTML
+  const imgHTML = q.image_url ? `<div style="margin-bottom:14px"><img src="${esc(q.image_url)}" style="max-width:100%;max-height:260px;border-radius:8px;border:1px solid var(--border)"></div>` : '';
+
+  let optHTML='';
+  if (q.type==='multiple'||q.type==='truefalse') {
+    optHTML = q.options.map((o,i)=>`
+      <div class="take-option ${answers[current]===o.id?'selected':''}" onclick="selectTakeAnswer(${o.id})">
+        <div class="take-opt-letter">${letters[i]}</div>${esc(o.text)}
+      </div>`).join('');
+  } else if (q.type==='multi') {
+    const sel=answers[current]||[];
+    optHTML = q.options.map((o,i)=>`
+      <div class="take-option ${sel.includes(o.id)?'selected':''}" onclick="toggleTakeMulti(${o.id})">
+        <div class="take-opt-letter">${sel.includes(o.id)?'✓':letters[i]}</div>${esc(o.text)}
+      </div>`).join('');
+  } else if (q.type==='order') {
+    // Drag-to-reorder: show items in current answer order (or default order)
+    const sorted = [...q.options].sort((a,b)=>a.sort_order-b.sort_order);
+    const orderedIds = answers[current] && answers[current].length ? answers[current] : sorted.map(o=>o.id);
+    const orderedItems = orderedIds.map(id=>sorted.find(o=>o.id===id)||sorted[0]);
+    optHTML = `<div style="font-size:12.5px;color:var(--muted);margin-bottom:8px">Drag items into the correct order:</div>`
+      + orderedItems.map((o,i)=>`
+      <div class="take-option" draggable="true"
+        style="cursor:grab;display:flex;align-items:center;gap:10px;user-select:none"
+        data-order-idx="${i}"
+        ondragstart="orderDragStart(event,${i})"
+        ondragover="orderDragOver(event)"
+        ondrop="orderDrop(event,${i})">
+        <span style="font-size:18px;color:var(--muted)">☰</span>
+        <span style="flex:1">${esc(o.text)}</span>
+        <span style="font-size:11px;color:var(--muted);background:var(--surface);border-radius:4px;padding:2px 7px">${i+1}</span>
+      </div>`).join('');
+    // Store current ordering as the answer
+    if (!answers[current]) takeData.answers[current] = orderedIds;
+  } else if (q.type==='fillnumber') {
+    optHTML=`<div style="font-size:13px;color:var(--muted);margin-bottom:8px">Enter a number:</div>
+      <input class="form-input" type="number" step="any" style="font-size:16px;padding:14px;max-width:260px" placeholder="Your answer…"
+        value="${esc(answers[current]??'')}" oninput="takeData.answers[takeData.current]=this.value">`;
+  } else {
+    // filltext / short / fallback
+    optHTML=`<div style="font-size:13px;color:var(--muted);margin-bottom:8px">Type your answer:</div>
+      <input class="form-input" style="font-size:16px;padding:14px" placeholder="Your answer…"
+        value="${esc(answers[current]||'')}" oninput="takeData.answers[takeData.current]=this.value">`;
+  }
+
+  const timerEl = takeData.secondsLeft!=null ? `<span class="timer" id="take-timer">
+    ${Math.floor(takeData.secondsLeft/60)}:${(takeData.secondsLeft%60).toString().padStart(2,'0')}</span>` : '';
+
+  document.getElementById('take-wrap').innerHTML = `
+    <div class="take-progress">
+      <span style="font-size:13px;font-weight:600;color:var(--muted)">Q ${current+1} / ${total}</span>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      ${timerEl}
+    </div>
+    <div class="take-q-card">
+      <div class="take-q-label">Question ${current+1}</div>
+      ${imgHTML}
+      <div class="take-q-text">${esc(q.text)}</div>
+      ${optHTML}
+    </div>
+    <div class="take-nav">
+      <button class="btn btn-outline" onclick="takeNav(-1)" ${current===0?'disabled':''}>← Previous</button>
+      <span style="font-size:13px;color:var(--muted)">${answers.filter(a=>a!==null).length} / ${total} answered</span>
+      ${current<total-1
+        ? `<button class="btn btn-primary" onclick="takeNav(1)">Next →</button>`
+        : `<button class="btn btn-green" onclick="submitTest()">✓ Submit</button>`}
+    </div>`;
+}
+
+function selectTakeAnswer(optId) { takeData.answers[takeData.current]=optId; renderTake(); }
+function toggleTakeMulti(optId) {
+  let sel=takeData.answers[takeData.current];
+  if(!Array.isArray(sel)) sel=[];
+  const i=sel.indexOf(optId);
+  if(i>-1) sel.splice(i,1); else sel.push(optId);
+  takeData.answers[takeData.current]=sel;
+  renderTake();
+}
+function takeNav(dir) { takeData.current=Math.max(0,Math.min(takeData.questions.length-1,takeData.current+dir)); renderTake(); }
+
+let _orderDragFrom = null;
+function orderDragStart(e,i) { _orderDragFrom=i; e.dataTransfer.effectAllowed='move'; }
+function orderDragOver(e) { e.preventDefault(); e.dataTransfer.dropEffect='move'; }
+function orderDrop(e,toIdx) {
+  e.preventDefault();
+  if (_orderDragFrom===null||_orderDragFrom===toIdx) return;
+  const cur = takeData.current;
+  const q = takeData.questions[cur];
+  const sorted = [...q.options].sort((a,b)=>a.sort_order-b.sort_order);
+  const ids = takeData.answers[cur] && takeData.answers[cur].length
+    ? [...takeData.answers[cur]]
+    : sorted.map(o=>o.id);
+  const moved = ids.splice(_orderDragFrom,1)[0];
+  ids.splice(toIdx,0,moved);
+  takeData.answers[cur]=ids;
+  _orderDragFrom=null;
+  renderTake();
+}
+
+async function submitTest() {
+  clearInterval(timerInterval);
+  takeData.finished=true;
+  const elapsed=Math.round((Date.now()-takeData.startTime)/1000);
+
+  const answers = takeData.questions.map((q,i)=>{
+    let ans = takeData.answers[i] ?? '';
+    if (Array.isArray(ans)) ans = ans.join(','); // multi / order types
+    return { question_id: q.id, answer: ans };
+  });
+
+  try {
+    const result = await api('attempts','submit',{},{
+      test_id:  takeData.test.id,
+      name:     takeData.name,
+      email:    takeData.email,
+      answers,
+      duration: elapsed,
+    });
+
+    navTo('result-screen');
+    const m=Math.floor(elapsed/60), s=elapsed%60;
+    document.getElementById('result-screen-wrap').innerHTML = `
+      <div class="result-hero">
+        <div class="result-label">Your Score</div>
+        <div class="big-score">${result.score}<span style="font-size:32px">%</span></div>
+        <div class="result-status ${result.passed?'pass':'fail'}">${result.passed?'✓ Passed':'✗ Failed'}</div>
+      </div>
+      <div class="result-meta">
+        <div class="result-meta-card"><div class="result-meta-value" style="color:var(--green)">${result.correct}</div><div class="result-meta-label">Correct</div></div>
+        <div class="result-meta-card"><div class="result-meta-value" style="color:var(--red)">${result.total-result.correct}</div><div class="result-meta-label">Incorrect</div></div>
+        <div class="result-meta-card"><div class="result-meta-value">${m}:${s.toString().padStart(2,'0')}</div><div class="result-meta-label">Time Taken</div></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center">
+        <button class="btn btn-outline" onclick="promptTakeTest(${takeData.test.id},'${esc(takeData.test.title)}')">🔄 Retake</button>
+        <button class="btn btn-primary" onclick="navTo('dashboard')">🏠 Dashboard</button>
+      </div>`;
+  } catch(e){ toast('Error submitting: '+e.message,'error'); }
+}
+
+// ── RESULTS ───────────────────────────────────────────────────
+async function loadResults(page=1, search='', testId='') {
+  const s  = search  || document.getElementById('results-search')?.value||'';
+  const tid= testId  || document.getElementById('results-test-filter')?.value||'';
+  try {
+    const data = await api('attempts','list',{page,limit:25,search:s,test_id:tid});
+    _sortData.results = data.attempts;
+    renderResults();
+    let pg='';
+    for(let p=1;p<=data.pages;p++) pg+=`<button class="btn ${p===page?'btn-primary':'btn-outline'} btn-sm" onclick="loadResults(${p})">${p}</button>`;
+    document.getElementById('results-pagination').innerHTML=pg;
+  } catch(e){ document.getElementById('results-table').innerHTML='<tr><td colspan="7">Error loading</td></tr>'; }
+}
+
+function renderResults() {
+  const data = sortedData('results');
+  document.getElementById('results-table').innerHTML = data.map(a=>`
+    <tr style="cursor:pointer" onclick="window.open('report.php?attempt_id=${a.id}','_blank')" title="Click to view full report">
+      <td><strong>${esc(a.name)}</strong><br><span class="text-muted" style="font-size:12px">${esc(a.email)}</span></td>
+      <td style="font-size:13px">${esc(a.test_title)}</td>
+      <td><div class="score-bar-wrap">
+        <div class="score-bar"><div class="score-bar-fill ${a.score<a.pass_mark?(a.score<50?'low':'mid'):''}" style="width:${a.score}%"></div></div>
+        <strong>${a.score}%</strong></div></td>
+      <td><span class="badge ${a.passed?'badge-green':'badge-red'}">${a.passed?'Pass':'Fail'}</span></td>
+      <td style="font-size:12px;color:var(--muted)">${fmtDuration(a.duration_seconds||a.duration)}</td>
+      <td style="font-size:12px;color:var(--muted)">${a.started_at?.slice(0,10)||''}</td>
+      <td onclick="event.stopPropagation()"><button class="btn btn-ghost btn-delete" style="color:var(--red)" onclick="deleteAttempt(${a.id})">🗑</button></td>
+    </tr>`).join('') || '<tr><td colspan="7" class="loading">No results yet.</td></tr>';
+}
+
+async function loadTestFilterOptions() {
+  try {
+    const tests = await api('tests','list');
+    document.getElementById('results-test-filter').innerHTML='<option value="">All Tests</option>'+tests.map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join('');
+  } catch(e){}
+}
+function clearResultsFilters(){document.getElementById('results-search').value='';document.getElementById('results-test-filter').value='';loadResults();}
+
+async function deleteAttempt(id){
+  if(!confirm('Delete this result?'))return;
+  try{await api('attempts','delete',{id},{});toast('Deleted','error');loadResults();}
+  catch(e){toast(e.message,'error');}
+}
+
+async function viewAttemptDetail(id) {
+  document.getElementById('ad-title').textContent = 'Loading…';
+  document.getElementById('ad-body').innerHTML = '<div class="loading"><span class="spin">⟳</span> Loading…</div>';
+  openModal('attemptDetailModal');
+  try {
+    const a = await api('attempts','get',{id});
+    const pct = a.score ?? 0;
+    const passed = a.passed;
+    const dur = fmtDuration(a.duration_seconds || 0);
+    document.getElementById('ad-title').textContent = `${esc(a.name)} — ${esc(a.test_title)}`;
+
+    const L = ['A','B','C','D','E','F','G','H'];
+
+    const qHtml = (a.questions||[]).map((q, idx) => {
+      const correct = q.is_correct;
+      const skipped = q.skipped;
+      const border = skipped ? 'var(--rule)' : correct ? 'var(--green)' : 'var(--red)';
+      const bg     = skipped ? '#fff' : correct ? 'var(--green-light)' : 'var(--red-light)';
+      const icon   = skipped ? '—' : correct ? '✓' : '✗';
+      const iconCol= skipped ? 'var(--ink-ghost)' : correct ? 'var(--green)' : 'var(--red)';
+
+      let answerDisplay = '';
+      if (skipped) {
+        answerDisplay = '<span style="color:var(--ink-ghost);font-size:13px">Skipped</span>';
+      } else if (q.question_type === 'order') {
+        const optMap = Object.fromEntries((q.options||[]).map(o=>[o.id,o.text]));
+        const userIds = (q.answer||'').split(',').map(Number).filter(Boolean);
+        const correctIds = (q.options||[]).map(o=>o.id);
+        answerDisplay = '<div style="font-size:12.5px;margin-top:6px">'
+          + '<div style="color:var(--ink-faint);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px">Your order:</div>'
+          + userIds.map((id,i)=>`<div style="padding:3px 0">${i+1}. ${esc(optMap[id]||'?')}</div>`).join('')
+          + '</div>';
+      } else if (q.question_type === 'multi') {
+        const selIds = (q.answer||'').split(',').map(Number).filter(Boolean);
+        answerDisplay = '<div style="font-size:12.5px;margin-top:6px">'
+          + (q.options||[]).map(o=>{
+            const sel = selIds.includes(o.id);
+            const cor = !!o.is_correct;
+            const col = cor&&sel?'var(--green)':sel&&!cor?'var(--red)':cor?'var(--green)':'var(--ink-ghost)';
+            return `<div style="color:${col};padding:2px 0">${cor?'✓':sel?'✗':'○'} ${esc(o.text)}</div>`;
+          }).join('')
+          + '</div>';
+      } else if (q.question_type==='short'||q.question_type==='filltext'||q.question_type==='fillnumber') {
+        const corr = (q.options||[]).map(o=>o.text).join(' / ');
+        answerDisplay = `<div style="font-size:12.5px;margin-top:6px">
+          <span style="color:var(--ink-faint)">Your answer:</span> <strong>${esc(q.answer||'—')}</strong>
+          ${!correct?`<div style="color:var(--green);font-size:12px;margin-top:2px">Correct: ${esc(corr)}</div>`:''}
+        </div>`;
+      } else {
+        // multiple / truefalse
+        const userOptId = parseInt(q.answer);
+        answerDisplay = '<div style="font-size:12.5px;margin-top:6px">'
+          + (q.options||[]).map((o,i)=>{
+            const sel = o.id===userOptId;
+            const cor = !!o.is_correct;
+            const col = cor?'var(--green)':sel?'var(--red)':'var(--ink-ghost)';
+            const wt  = (sel||cor)?'600':'400';
+            return `<div style="color:${col};font-weight:${wt};padding:2px 0">${L[i]}. ${esc(o.text)}${cor?' ✓':''}${sel&&!cor?' ✗':''}</div>`;
+          }).join('')
+          + '</div>';
+      }
+
+      const explanation = q.explanation
+        ? `<div style="margin-top:8px;padding:8px 12px;background:var(--bg);border-left:3px solid var(--rule);font-size:12.5px;color:var(--ink-faint)">${esc(q.explanation)}</div>`
+        : '';
+
+      return `<div style="border:1px solid ${border};background:${bg};padding:14px 16px;margin-bottom:10px">
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <div style="width:28px;height:28px;background:${border};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0">${icon}</div>
+          <div style="flex:1">
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-ghost);margin-bottom:4px">Q${idx+1} · ${esc(q.category_name||'')}</div>
+            <div style="font-weight:500;font-size:14px;color:var(--ink);line-height:1.5">${esc(q.question_text)}</div>
+            ${answerDisplay}
+            ${explanation}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+
+    document.getElementById('ad-body').innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--rule);margin-bottom:20px">
+        <div style="padding:16px 18px;border-right:1px solid var(--rule);text-align:center">
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:500;color:${passed?'var(--green)':'var(--red)'}">${pct}%</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-ghost)">Score</div>
+        </div>
+        <div style="padding:16px 18px;border-right:1px solid var(--rule);text-align:center">
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:500">${a.correct_count||0}/${a.total_questions||0}</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-ghost)">Correct</div>
+        </div>
+        <div style="padding:16px 18px;border-right:1px solid var(--rule);text-align:center">
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:500">${dur}</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-ghost)">Duration</div>
+        </div>
+        <div style="padding:16px 18px;text-align:center">
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:600;color:${passed?'var(--green)':'var(--red)'}">${passed?'PASS':'FAIL'}</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-ghost)">Result</div>
+        </div>
+      </div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-ghost);margin-bottom:12px">Per-Question Review</div>
+      ${qHtml || '<div class="loading">No answer data available.</div>'}`;
+  } catch(e) {
+    document.getElementById('ad-body').innerHTML = `<div style="color:var(--red);padding:20px">${e.message}</div>`;
+  }
+}
+
+async function exportCSV() {
+  try {
+    const data=await api('attempts','list',{limit:9999});
+    const rows=[['Name','Email','Test','Score','Pass/Fail','Duration','Date'],...data.attempts.map(a=>[
+      a.name,a.email,a.test_title,a.score+'%',a.passed?'Pass':'Fail',fmtDuration(a.duration),a.started_at?.slice(0,10)])];
+    const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const blob=new Blob([csv],{type:'text/csv'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='results.csv';a.click();
+    toast('CSV exported!','success');
+  } catch(e){toast(e.message,'error');}
+}
+
+
+// ── TAXONOMY ──────────────────────────────────────────────────
+async function loadTaxonomy() {
+  try {
+    allCategories = await api('taxonomy','categories');
+    document.getElementById('tax-cat-list').innerHTML = allCategories.map(c=>`
+      <div style="margin-bottom:14px;border:1px solid var(--border);border-radius:8px;overflow:hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--border)">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="width:12px;height:12px;border-radius:50%;background:${c.color||'#2563eb'};flex-shrink:0;display:inline-block"></span>
+            <strong style="font-size:13.5px">${esc(c.name)}</strong>
+          </div>
+          <div style="display:flex;gap:5px">
+            <button class="btn btn-outline btn-sm" onclick="document.getElementById('cat-id').value=${c.id};document.getElementById('cat-name').value=unescape('${escape(c.name)}');openModal('catModal')">✏</button>
+            <button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="deleteCategory(${c.id})">🗑</button>
+          </div>
+        </div>
+        <div style="padding:10px 14px">
+          ${c.subcategories&&c.subcategories.length ? c.subcategories.map(s=>`<span class="badge badge-gray" style="margin:2px">${esc(s.name)}</span>`).join('') : '<span style="font-size:12px;color:var(--muted)">No subcategories</span>'}
+          <button class="btn btn-ghost btn-sm" style="margin-left:6px;font-size:12px" onclick="document.getElementById('subcat-cat-id').value=${c.id};openModal('subcatModal')">+ Add</button>
+        </div>
+      </div>`).join('') || '<div class="text-muted" style="padding:8px">No categories yet.</div>';
+  } catch(e){}
+  try {
+    allTags = await api('taxonomy','tags');
+    document.getElementById('tax-tag-list').innerHTML = allTags.map(t=>`
+      <span class="tag-pill" style="margin:4px;font-size:13px;padding:5px 12px">${esc(t.name)}</span>`).join('') || '<div class="text-muted" style="padding:8px">No tags yet.</div>';
+  } catch(e){}
+}
+
+async function saveCategory() {
+  const name=document.getElementById('cat-name').value.trim();
+  const color=document.getElementById('cat-color').value;
+  const id=document.getElementById('cat-id').value;
+  if(!name){toast('Name required','error');return;}
+  try{await api('taxonomy','save_category',{},{id,name,color});toast('Saved!','success');closeModal('catModal');loadTaxonomy();loadBankCatSidebar();}
+  catch(e){toast(e.message,'error');}
+}
+
+async function deleteCategory(id){
+  if(!confirm('Delete category? Questions will become uncategorised.'))return;
+  try{await api('taxonomy','delete_category',{},{id});toast('Deleted','error');loadTaxonomy();loadBankCatSidebar();}
+  catch(e){toast(e.message,'error');}
+}
+
+async function saveSubcat(){
+  const name=document.getElementById('subcat-name').value.trim();
+  const cat_id=document.getElementById('subcat-cat-id').value;
+  if(!name){toast('Name required','error');return;}
+  try{await api('taxonomy','save_subcategory',{},{name,category_id:cat_id});toast('Saved!','success');closeModal('subcatModal');loadTaxonomy();loadBankCatSidebar();}
+  catch(e){toast(e.message,'error');}
+}
+
+async function saveTag(){
+  const name=document.getElementById('new-tag-name').value.trim();
+  if(!name){toast('Name required','error');return;}
+  try{await api('taxonomy','save_tag',{},{name});toast('Tag added!','success');closeModal('tagModal');document.getElementById('new-tag-name').value='';loadTaxonomy();}
+  catch(e){toast(e.message,'error');}
+}
+
+// ── MODALS ────────────────────────────────────────────────────
+function openModal(id){
+  document.getElementById(id).classList.add('open');
+  if(id==='questionModal'&&allCategories.length===0) loadBankCatSidebar();
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+document.addEventListener('click',e=>{if(!e.target.closest('#q-tags-wrap')&&!e.target.closest('#q-tags-dropdown'))document.getElementById('q-tags-dropdown').style.display='none';});
+
+// ── SHARE PANEL ───────────────────────────────────────────────
+let sharePanelTestId = null;
+
+function openSharePanel(testId, title) {
+  sharePanelTestId = testId;
+  document.getElementById('share-modal-title').textContent = `Share: ${title}`;
+  document.getElementById('embed-panel').style.display = 'none';
+  document.getElementById('sl-label').value   = '';
+  document.getElementById('sl-maxuses').value = '0';
+  document.getElementById('sl-expires').value = '0';
+  openModal('shareModal');
+  loadShareLinks(testId);
+}
+
+async function loadShareLinks(testId) {
+  const list = document.getElementById('share-links-list');
+  list.innerHTML = '<div class="loading"><span class="spin">⟳</span> Loading\u2026</div>';
+  try {
+    const links = await api('share','list',{test_id:testId});
+    if (!links.length) {
+      list.innerHTML = '<div style="padding:16px;font-size:13.5px;color:var(--muted)">No links yet. Generate one above.</div>';
+      return;
+    }
+    list.innerHTML = links.map(l => {
+      const url   = location.origin+location.pathname.replace('index.html','').replace(/\/?$/,'/')+`take.php?token=${l.token}`;
+      const exp   = l.expires_at ? new Date(l.expires_at).toLocaleDateString('en-GB') : 'Never';
+      const uses  = l.max_uses > 0 ? `${l.use_count}/${l.max_uses}` : `${l.use_count} uses`;
+      const isExp = l.expires_at && new Date(l.expires_at) < new Date();
+      return `<div style="border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:10px;background:var(--white)">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:600;font-size:13.5px;margin-bottom:3px">${esc(l.label||'Untitled Link')}</div>
+            <div style="font-size:11px;color:var(--muted);font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${url}</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0">
+            <button class="btn btn-outline btn-sm" onclick="showEmbedCode('${l.token}')">Embed</button>
+            <button class="btn btn-outline btn-sm" onclick="copyText('${url}')">Copy Link</button>
+            <button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="deleteShareLink(${l.id})">&#x1F5D1;</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:10px;font-size:12px;color:var(--muted)">
+          <span>Uses: <strong style="color:var(--ink)">${uses}</strong></span>
+          <span>Expires: <strong style="color:${isExp?'var(--red)':'var(--ink)'}">${exp}</strong></span>
+          <span>Created: <strong style="color:var(--ink)">${new Date(l.created_at).toLocaleDateString('en-GB')}</strong></span>
+          ${isExp ? '<span style="color:var(--red);font-weight:600">EXPIRED</span>' : ''}
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e) { list.innerHTML = `<div style="padding:14px;color:var(--red)">${e.message}</div>`; }
+}
+
+async function createShareLink() {
+  if (!sharePanelTestId) return;
+  const payload = {
+    test_id:    sharePanelTestId,
+    label:      document.getElementById('sl-label').value.trim(),
+    max_uses:   parseInt(document.getElementById('sl-maxuses').value)||0,
+    expires_in: parseInt(document.getElementById('sl-expires').value)||0,
+  };
+  try {
+    await api('share','create',{},payload);
+    toast('Share link created!','success');
+    loadShareLinks(sharePanelTestId);
+  } catch(e){ toast(e.message,'error'); }
+}
+
+async function deleteShareLink(id) {
+  if (!confirm('Delete this share link?')) return;
+  try {
+    await api('share','delete',{},{id});
+    toast('Link deleted','error');
+    loadShareLinks(sharePanelTestId);
+  } catch(e){ toast(e.message,'error'); }
+}
+
+async function showEmbedCode(token) {
+  const base = location.origin+location.pathname.replace(/[^/]*$/,'');
+  document.getElementById('embed-direct-url').value = base+'take.php?token='+token;
+  document.getElementById('embed-code').value = '<iframe src="'+base+'take.php?token='+token+'&embed=1" width="100%" height="720" frameborder="0" style="border:none;border-radius:8px"></iframe>';
+  document.getElementById('embed-panel').style.display = '';
+  document.getElementById('embed-panel').scrollIntoView({behavior:'smooth'});
+}
+
+function copyField(id){const el=document.getElementById(id);el.select();document.execCommand('copy');toast('Copied!','success');}
+function copyText(txt){navigator.clipboard.writeText(txt).then(()=>toast('Copied!','success')).catch(()=>toast('Copy failed','error'));}
+
+// ── UTILITIES ────────────────────────────────────────────────
+function esc(s){const d=document.createElement('div');d.textContent=String(s??'');return d.innerHTML;}
+function fmtDuration(s){if(!s)return'--';const m=Math.floor(s/60),sec=s%60;return m+'m '+sec+'s';}
+function toast(msg,type=''){
+  const el=document.createElement('div');
+  el.className='toast'+(type?' '+type:'');
+  el.textContent=(type==='success'?'\u2713 ':type==='error'?'\u2715 ':'\u2139 ')+msg;
+  document.getElementById('toast-wrap').appendChild(el);
+  setTimeout(()=>el.remove(),3000);
+}
+
+// ── TABLE SORT ENGINE ─────────────────────────────────────────
+const _sortState = {};
+const _sortData  = { tests:[], results:[], companies:[], dashTests:[], dashResults:[], coResults:[] };
+const _sortKeys  = {
+  tests:       ['title','question_count','time_limit','pass_mark','attempt_count','status'],
+  results:     ['name','test_title','score','passed','duration_seconds','started_at'],
+  companies:   ['name','contact_name','tests_assigned','total_attempts','quota_used','subscription_end_date','status'],
+  dashTests:   ['title','question_count','attempt_count','status'],
+  dashResults: ['name','test_title','score'],
+  coResults:   ['name','test_title','score','passed','completed_at'],
+};
+const _theadIds = {
+  tests:'thead-tests', results:'thead-results', companies:'thead-companies',
+  dashTests:'thead-dash-tests', dashResults:'thead-dash-results', coResults:'thead-co-results',
+};
+
+function sortTableCol(table, col) {
+  if (!_sortState[table]) _sortState[table] = {col:null, dir:'asc'};
+  const s = _sortState[table];
+  if (s.col === col) { s.dir = s.dir === 'asc' ? 'desc' : 'asc'; }
+  else               { s.col = col; s.dir = 'asc'; }
+  const thead = document.getElementById(_theadIds[table]);
+  if (thead) {
+    thead.querySelectorAll('th.sortable').forEach((th, i) => {
+      th.classList.remove('sort-asc','sort-desc');
+      if (i === col) th.classList.add(s.dir === 'asc' ? 'sort-asc' : 'sort-desc');
+    });
+  }
+  const renders = {
+    tests: renderTests, results: renderResults, companies: renderCompanies,
+    dashTests: renderDashTests, dashResults: renderDashResults, coResults: renderCoResults,
+  };
+  if (renders[table]) renders[table]();
+}
+
+function sortedData(table) {
+  const data = _sortData[table] || [];
+  const s = _sortState[table];
+  if (!s || s.col === null) return data;
+  const key = _sortKeys[table][s.col];
+  return [...data].sort((a, b) => {
+    let av = a[key] ?? '', bv = b[key] ?? '';
+    if (typeof av === 'string') av = av.toLowerCase();
+    if (typeof bv === 'string') bv = bv.toLowerCase();
+    return (av < bv ? -1 : av > bv ? 1 : 0) * (s.dir === 'asc' ? 1 : -1);
+  });
+}
+
+function renderCoResults() {
+  const data = sortedData('coResults');
+  document.getElementById('co-results-table').innerHTML = data.length
+    ? data.map(a=>'<tr><td><strong>'+esc(a.name)+'</strong>'+(a.email?'<div style="font-size:11.5px;color:var(--muted)">'+esc(a.email)+'</div>':'')+'</td><td style="font-size:12.5px">'+esc(a.test_title)+'</td><td><span class="badge '+(a.score>=a.pass_mark?'badge-green':'badge-red')+'">'+a.score+'%</span></td><td><span class="badge '+(a.passed?'badge-green':'badge-red')+'">'+(a.passed?'Pass':'Fail')+'</span></td><td style="font-size:12px;color:var(--muted)">'+(a.completed_at?new Date(a.completed_at).toLocaleDateString('en-GB'):'--')+'</td><td><a href="report.php?attempt_id='+a.id+'" target="_blank" class="btn btn-outline btn-sm">📄 Report</a></td></tr>').join('')
+    : '<tr><td colspan="6" style="padding:24px;text-align:center;color:var(--muted)">No attempts yet</td></tr>';
+}
+
+// ── INIT ─────────────────────────────────────────────────────
+loadDashboard();
+
+// ═════════════════════════════════════════════════════════════
+// COMPANIES
+// ═════════════════════════════════════════════════════════════
+let currentCompany = null;
+let allTestsCache  = [];
+
+async function loadCompanies(search) {
+  if (search === undefined) search = document.getElementById('co-search')?.value ?? '';
+  const status = document.getElementById('co-status-filter')?.value ?? '';
+  const tbody = document.getElementById('companies-table');
+  tbody.innerHTML = '<tr><td colspan="8" class="loading"><span class="spin">\u27F3</span> Loading\u2026</td></tr>';
+  try {
+    const rows = await api('companies', 'list', { search, status });
+    document.getElementById('sb-companies-count').textContent = rows.length;
+    document.getElementById('co-stat-total').textContent    = rows.length;
+    document.getElementById('co-stat-active').textContent   = rows.filter(r=>r.status==='active').length;
+    document.getElementById('co-stat-attempts').textContent = rows.reduce((s,r)=>s+(+r.total_attempts||0),0);
+    _sortData.companies = rows;
+    renderCompanies();
+  } catch(e) {
+    document.getElementById('companies-table').innerHTML = '<tr><td colspan="8" style="padding:20px;color:var(--red)">'+e.message+'</td></tr>';
+  }
+}
+
+function renderCompanies() {
+  const rows = sortedData('companies');
+  const tbody = document.getElementById('companies-table');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state" style="padding:36px"><div class="empty-icon">🏢</div><h3>No companies yet</h3><p>Add your first company to get started.</p></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(c => {
+    const pct = c.quota_total > 0 ? Math.min(100,Math.round(c.quota_used/c.quota_total*100)) : 0;
+    const quotaHTML = c.quota_total > 0
+      ? '<div style="display:flex;align-items:center;gap:7px"><div style="flex:1;height:5px;background:var(--border);border-radius:3px;width:70px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:'+(c.quota_used>=c.quota_total?'var(--red)':'var(--accent)')+';border-radius:3px"></div></div><span style="font-size:11px;color:var(--muted)">'+c.quota_used+'/'+c.quota_total+'</span></div>'
+      : '<span style="font-size:11.5px;color:var(--muted)">Unlimited</span>';
+    let subHTML = '<span style="font-size:11.5px;color:var(--muted)">—</span>';
+    if (c.subscription_end_date) {
+      const subDate = new Date(c.subscription_end_date);
+      const expired = subDate < new Date();
+      const fmt = subDate.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+      subHTML = '<span class="badge '+(expired?'badge-red':'badge-green')+'" style="font-size:10px">'+fmt+(expired?' · Expired':' · Active')+'</span>';
+    }
+    return '<tr>'
+      +'<td><strong style="cursor:pointer;color:var(--accent)" onclick="openCompanyDetail('+c.id+')">'+esc(c.name)+'</strong>'+(c.industry?'<div style="font-size:11.5px;color:var(--muted)">'+esc(c.industry)+'</div>':'')+'</td>'
+      +'<td>'+(c.contact_name?'<div style="font-size:13px">'+esc(c.contact_name)+'</div>':'')+(c.contact_email?'<div style="font-size:11.5px;color:var(--muted)">'+esc(c.contact_email)+'</div>':'<span style="color:var(--muted);font-size:12px">&mdash;</span>')+'</td>'
+      +'<td><strong>'+c.tests_assigned+'</strong></td>'
+      +'<td><strong>'+(c.total_attempts||0)+'</strong>'+(c.avg_score!=null?'<span style="font-size:11px;color:var(--muted);margin-left:5px">avg '+c.avg_score+'%</span>':'')+'</td>'
+      +'<td>'+quotaHTML+'</td>'
+      +'<td>'+subHTML+'</td>'
+      +'<td><span class="badge '+(c.status==='active'?'badge-green':'badge-gray')+'">'+c.status+'</span></td>'
+      +'<td><div style="display:flex;gap:5px">'
+      +'<button class="btn btn-outline btn-sm" onclick="openCompanyDetail('+c.id+')">View</button>'
+      +'<button class="btn btn-outline btn-sm" onclick="openCompanyModal('+c.id+')">&#9999;</button>'
+      +'<button class="btn btn-ghost btn-delete" style="color:var(--red)" onclick="deleteCompany('+c.id+')">&#128465;</button>'
+      +'</div></td></tr>';
+  }).join('');
+}
+
+function openCompanyModal(id) {
+  document.getElementById('co-id').value=''; document.getElementById('co-name').value='';
+  document.getElementById('co-contact-name').value=''; document.getElementById('co-contact-email').value='';
+  document.getElementById('co-industry').value=''; document.getElementById('co-status').value='active';
+  document.getElementById('co-quota').value='0'; document.getElementById('co-notes').value='';
+  document.getElementById('co-subscription-end').value='';
+  document.getElementById('co-modal-title').textContent = id ? 'Edit Company' : 'Add Company';
+  if (id) {
+    document.getElementById('co-id').value = id;
+    api('companies','get',{id}).then(c=>{
+      document.getElementById('co-name').value=c.name||'';
+      document.getElementById('co-contact-name').value=c.contact_name||'';
+      document.getElementById('co-contact-email').value=c.contact_email||'';
+      document.getElementById('co-industry').value=c.industry||'';
+      document.getElementById('co-status').value=c.status||'active';
+      document.getElementById('co-quota').value=c.quota_total||'0';
+      document.getElementById('co-notes').value=c.notes||'';
+      document.getElementById('co-subscription-end').value=c.subscription_end_date||'';
+    }).catch(()=>{});
+  }
+  openModal('companyModal');
+}
+
+async function saveCompany() {
+  const id=document.getElementById('co-id').value;
+  const name=document.getElementById('co-name').value.trim();
+  if(!name){toast('Company name required','error');return;}
+  const payload={id,name,
+    contact_name:document.getElementById('co-contact-name').value.trim(),
+    contact_email:document.getElementById('co-contact-email').value.trim(),
+    industry:document.getElementById('co-industry').value.trim(),
+    status:document.getElementById('co-status').value,
+    quota_total:parseInt(document.getElementById('co-quota').value)||0,
+    notes:document.getElementById('co-notes').value.trim(),
+    subscription_end_date:document.getElementById('co-subscription-end').value||''};
+  try{
+    await api('companies',id?'update':'create',{},payload);
+    toast(id?'Company updated!':'Company created!','success');
+    closeModal('companyModal'); loadCompanies();
+    if(id&&currentCompany&&currentCompany.id==id) openCompanyDetail(id);
+  }catch(e){toast(e.message,'error');}
+}
+
+async function deleteCompany(id){
+  if(!confirm('Delete this company? Attempts and share links will be unlinked but not deleted.'))return;
+  try{await api('companies','delete',{},{id});toast('Company deleted','error');loadCompanies();}
+  catch(e){toast(e.message,'error');}
+}
+
+async function openCompanyDetail(id){
+  document.getElementById('co-detail-title').textContent='Loading\u2026';
+  document.getElementById('co-detail-quota').innerHTML='';
+  document.getElementById('co-assigned-tests-list').innerHTML='<div class="loading"><span class="spin">\u27F3</span></div>';
+  document.getElementById('co-results-table').innerHTML='<tr><td colspan="6" class="loading"><span class="spin">\u27F3</span></td></tr>';
+  document.getElementById('co-assign-picker').style.display='none';
+  coTab('tests'); openModal('companyDetailModal');
+  try{
+    const c=await api('companies','get',{id}); currentCompany=c;
+    document.getElementById('co-detail-title').textContent=c.name;
+    if(c.quota_total>0){
+      const pct=Math.min(100,Math.round(c.quota_used/c.quota_total*100));
+      const col=c.quota_used>=c.quota_total?'var(--red)':'var(--accent)';
+      document.getElementById('co-detail-quota').innerHTML='<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 16px;display:flex;align-items:center;gap:16px;margin-bottom:4px"><div style="flex:1"><div style="font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:6px">Attempt Quota</div><div style="height:7px;background:var(--border);border-radius:4px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:'+col+';border-radius:4px"></div></div></div><div style="text-align:right;flex-shrink:0"><div style="font-size:18px;font-weight:700;color:var(--ink)">'+c.quota_used+'<span style="font-size:13px;color:var(--muted);font-weight:400"> / '+c.quota_total+'</span></div><div style="font-size:11px;color:var(--muted)">'+pct+'% used</div></div></div>';
+      document.getElementById('co-reset-quota-btn').style.display='';
+    } else {
+      document.getElementById('co-detail-quota').innerHTML='';
+      document.getElementById('co-reset-quota-btn').style.display='none';
+    }
+    renderAssignedTests(c);
+    _sortData.coResults = c.recent_attempts || [];
+    renderCoResults();
+    document.getElementById('co-sl-test').innerHTML=(c.assigned_tests||[]).map(t=>'<option value="'+t.id+'">'+esc(t.title)+'</option>').join('')||'<option value="">No tests assigned</option>';
+    loadCompanyShareLinks();
+  }catch(e){toast(e.message,'error');closeModal('companyDetailModal');}
+}
+
+function renderAssignedTests(c){
+  const list=document.getElementById('co-assigned-tests-list');
+  if(!c.assigned_tests||!c.assigned_tests.length){list.innerHTML='<div style="padding:20px;text-align:center;color:var(--muted);font-size:13.5px">No tests assigned yet. Click \u201cAssign Test\u201d to add one.</div>';return;}
+  list.innerHTML=c.assigned_tests.map(t=>'<div style="display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;background:var(--white)"><div style="flex:1"><div style="font-weight:600;font-size:13.5px">'+esc(t.title)+'</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px">'+t.attempt_count+' attempt'+(t.attempt_count!=1?'s':'')+' from this company'+(t.avg_score!=null?' \u00B7 avg '+t.avg_score+'%':'')+' \u00B7 Pass mark '+t.pass_mark+'%</div></div><span class="badge '+(t.status==='active'?'badge-green':'badge-amber')+'">'+t.status+'</span><button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="unassignTest('+c.id+','+t.id+')">Remove</button></div>').join('');
+}
+
+async function openAssignTestPanel(){
+  const picker=document.getElementById('co-assign-picker');
+  if(picker.style.display!=='none'){picker.style.display='none';return;}
+  picker.style.display='block';
+  const listEl=document.getElementById('co-assign-test-list');
+  listEl.innerHTML='<div class="loading"><span class="spin">\u27F3</span></div>';
+  try{
+    if(!allTestsCache.length) allTestsCache=await api('tests','list');
+    const assigned=(currentCompany.assigned_tests||[]).map(t=>t.id);
+    const available=allTestsCache.filter(t=>!assigned.includes(t.id));
+    if(!available.length){listEl.innerHTML='<div style="color:var(--muted);font-size:13px;padding:4px">All tests already assigned.</div>';return;}
+    listEl.innerHTML=available.map(t=>'<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border:1px solid var(--border);border-radius:7px;background:var(--white)"><span style="font-size:13.5px;font-weight:500">'+esc(t.title)+'</span><button class="btn btn-primary btn-sm" onclick="assignTest('+currentCompany.id+','+t.id+')">Assign</button></div>').join('');
+  }catch(e){listEl.innerHTML='<div style="color:var(--red)">'+e.message+'</div>';}
+}
+
+async function assignTest(companyId,testId){
+  try{
+    await api('companies','assign_test',{},{company_id:companyId,test_id:testId});
+    toast('Test assigned!','success');
+    document.getElementById('co-assign-picker').style.display='none';
+    openCompanyDetail(companyId);
+  }catch(e){toast(e.message,'error');}
+}
+
+async function unassignTest(companyId,testId){
+  if(!confirm('Remove this test from the company?'))return;
+  try{
+    await api('companies','unassign_test',{},{company_id:companyId,test_id:testId});
+    toast('Test removed','error');
+    openCompanyDetail(companyId);
+  }catch(e){toast(e.message,'error');}
+}
+
+function coTab(tab){
+  ['tests','results','share'].forEach(t=>{
+    document.getElementById('co-tab-'+t).style.display = t===tab?'':'none';
+    document.getElementById('co-tab-btn-'+t).classList.toggle('active',t===tab);
+  });
+  if(tab==='share') loadCompanyShareLinks();
+}
+
+function editCurrentCompany(){
+  if(currentCompany) openCompanyModal(currentCompany.id);
+}
+
+async function resetCompanyQuota(){
+  if(!currentCompany)return;
+  if(!confirm('Reset quota usage to 0 for '+currentCompany.name+'?'))return;
+  try{
+    await api('companies','reset_quota',{},{id:currentCompany.id});
+    toast('Quota reset!','success');
+    openCompanyDetail(currentCompany.id);
+  }catch(e){toast(e.message,'error');}
+}
+
+async function loadCompanyShareLinks(){
+  const list=document.getElementById('co-share-links-list');
+  if(!list)return;
+  list.innerHTML='<div class="loading"><span class="spin">⟳</span> Loading…</div>';
+  try{
+    const links=await api('share','list',{company_id:currentCompany.id});
+    if(!links.length){list.innerHTML='<div style="padding:16px;font-size:13.5px;color:var(--muted)">No links yet. Generate one above.</div>';return;}
+    list.innerHTML=links.map(l=>{
+      const url=location.origin+location.pathname.replace('index.html','').replace(/\/?$/,'/')+`take.php?token=${l.token}`;
+      const exp=l.expires_at?new Date(l.expires_at).toLocaleDateString('en-GB'):'Never';
+      const uses=l.max_uses>0?`${l.use_count}/${l.max_uses}`:`${l.use_count} uses`;
+      const isExp=l.expires_at&&new Date(l.expires_at)<new Date();
+      return `<div style="border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:10px;background:var(--white)">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:600;font-size:13.5px;margin-bottom:3px">${esc(l.label||'Untitled Link')}</div>
+            <div style="font-size:11px;color:var(--muted);font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${url}</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0">
+            <button class="btn btn-outline btn-sm" onclick="copyText('${url}')">Copy Link</button>
+            <button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="deleteCompanyShareLink(${l.id})">🗑</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:10px;font-size:12px;color:var(--muted)">
+          <span>Uses: <strong style="color:var(--ink)">${uses}</strong></span>
+          <span>Expires: <strong style="color:${isExp?'var(--red)':'var(--ink)'}">${exp}</strong></span>
+          ${isExp?'<span style="color:var(--red);font-weight:600">EXPIRED</span>':''}
+        </div>
+      </div>`;
+    }).join('');
+  }catch(e){list.innerHTML=`<div style="padding:14px;color:var(--red)">${e.message}</div>`;}
+}
+
+async function createCompanyShareLink(){
+  if(!currentCompany)return;
+  const testId=document.getElementById('co-sl-test').value;
+  if(!testId){toast('Please select a test','error');return;}
+  const payload={
+    test_id:    parseInt(testId),
+    company_id: currentCompany.id,
+    label:      document.getElementById('co-sl-label').value.trim(),
+    max_uses:   parseInt(document.getElementById('co-sl-maxuses').value)||0,
+    expires_in: parseInt(document.getElementById('co-sl-expires').value)||0,
+  };
+  try{
+    await api('share','create',{},payload);
+    toast('Share link created!','success');
+    document.getElementById('co-sl-label').value='';
+    loadCompanyShareLinks();
+  }catch(e){toast(e.message,'error');}
+}
+
+async function deleteCompanyShareLink(id){
+  if(!confirm('Delete this share link?'))return;
+  try{
+    await api('share','delete',{},{id});
+    toast('Link deleted','error');
+    loadCompanyShareLinks();
+  }catch(e){toast(e.message,'error');}
+}
+
+</script>
+</body>
+</html>
